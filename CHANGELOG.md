@@ -16,3 +16,6 @@
 - All product statements come from the December 17 call transcript. Open items are in `INTERNAL-NOTES.md`.
 - Client-side passcode gate (courtesy only) and noindex/nofollow meta tags.
 - Clever brand styling. Works opened from disk and on GitHub Pages from `/docs` or the root.
+
+## 0.2.1 (December 18, 2026)
+- Added a link to the recording of the call with Brooke and Grainne at the top of the page.

@@ -1,3 +1,5 @@
 INTERNAL-NOTES.md
 INTERNAL-NOTES.md
 .DS_Store
+*.zip
+!docs/downloads/*.zip

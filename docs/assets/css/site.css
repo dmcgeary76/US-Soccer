@@ -90,6 +90,11 @@ body:not(.locked) #gate { display: none; }
 .hero-card:hover { border-color: var(--blue-soft); color: #fff; }
 .hero-card b { display: block; font-size: 17px; margin-bottom: 6px; }
 .hero-card span { color: #BFD0F0; font-size: 14px; }
+.hero-rec { display: block; margin-top: 28px; background: var(--blue); border-radius: var(--radius); padding: 18px 22px; text-decoration: none; color: #fff; max-width: 720px; }
+.hero-rec:hover { color: #fff; filter: brightness(1.08); }
+.hero-rec b { display: block; font-size: 17px; margin-bottom: 4px; }
+.hero-rec b::before { content: "\25B6\00A0\00A0"; }
+.hero-rec span { color: #E3ECFF; font-size: 14px; }
 @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .hero-grid { grid-template-columns: 1fr; } }
 
