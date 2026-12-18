@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Clever SSO / OIDC (on-Clever districts) | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Clever SSO / OIDC (on-Clever districts)</h1>
+<p>As of 2026-10-22, with updates on 2026-12-15 where marked. On 2026-12-15 the SSO Quickstart, SSO Overview, OAuth Implementation, OIDC Implementation, <code>/userinfo</code>, and SSO Certification Guide pages were re-read. Only OAuth Implementation and OIDC Implementation had changed (both now updated 2026-12-10); the other four match the dates cited below. Docs change; re-check before relying on a detail.</p>
+<h2>Integration model</h2>
+<ul>
+<li>Clever Complete is required. The SSO quickstart states: "Clever no longer supports new standalone SSO-only integrations. To implement district-managed Clever SSO, your application needs a Clever Complete agreement and should use SSO as part of an SSO + Rostering integration." The SSO Overview (both updated 2026-07-27) and the SSO Certification Guide (updated 2026-10-12) carry the same notice.</li>
+<li>The SSO Quickstart and SSO Overview state that Clever Library integrations are no longer offered.</li>
+<li>Whether an SSO + Rostering integration requires the app to implement the Secure Sync data sync, or can use only the SSO portion, is not stated. Rostering is covered in <a href="../products/secure-sync.html">Secure Sync</a>.</li>
+<li>What partners build and how they test: <a href="../products/app-partner-onboarding.html">App Partner Onboarding</a>.</li>
+</ul>
+<h2>Login paths</h2>
+<p>The SSO quickstart lists three ways a user signs in with Clever:</p>
+<ol>
+<li><strong>Clever Portal.</strong> The user launches the app from the Portal. Clever "strongly recommends" supporting Portal login. The certification guide says a large majority of Clever end users use the Portal.</li>
+<li><strong>Authorization link behind a Log in with Clever (LIWC) button.</strong> Sends the user to <code>https://clever.com/oauth/authorize?response_type=code&amp;redirect_uri=&lt;URI&gt;&amp;client_id=&lt;ID&gt;</code>. See <a href="../products/certification.html">Certification and Going Live</a> for conflicting statements on whether it is required.</li>
+<li><strong>Instant Login link.</strong> <code>https://clever.com/oauth/instant-login?client_id=&lt;ID&gt;&amp;district_id=&lt;DISTRICT_ID&gt;</code>. Used by districts that prefer it to the Portal.</li>
+</ol>
+<p>OAuth Implementation (updated 2026-12-10) says an integration should be able to handle all three. Users may authenticate into Clever through different identity providers set by their district; the app does not need to handle the district's identity provider configuration directly.</p>
+<h2>Redirect URIs</h2>
+<ul>
+<li>Redirect URIs must match exactly, including trailing slashes (SSO Quickstart).</li>
+<li>When an SSO request does not specify a redirect URI, Clever uses the primary (first) redirect URI (SSO Overview).</li>
+<li>Parameters Clever adds to the redirect URI (OAuth Implementation): <code>code</code> (guaranteed), <code>scope</code> (guaranteed), <code>state</code> (only if provided in the Log in with Clever link).</li>
+<li>Apps that cannot use the authorization code grant type should contact Clever Support (SSO Overview).</li>
+</ul>
+<h2>School picker</h2>
+<p>From OAuth Implementation (updated 2026-12-10):</p>
+<ul>
+<li>A Log in with Clever link does not need <code>district_id</code>. Clever uses district context already stored in the user's browser when available.</li>
+<li>If no district context is available, the user sees the Clever school picker.</li>
+<li>Adding <code>district_id</code> to the authorize link skips the picker and sends the user to the district login page.</li>
+<li>Sandbox districts and schools cannot be searched by name in the picker. Use the sandbox <code>district_id</code>.</li>
+</ul>
+<h2>Field availability by integration type</h2>
+<ul>
+<li><strong>District SSO:</strong> the district's Clever ID and name, plus the signed-in user's Clever ID, first name, last name, and email. The quickstart states District SSO "does not include school or section data."</li>
+<li><strong>Secure Sync:</strong> full roster field access, including API v3.1 student demographic fields.</li>
+<li>For roster data, the quickstart says to use the user ID with Secure Sync endpoints such as <code>/v3.0/users/{id}</code>.</li>
+</ul>
+<h2>Token types and data access</h2>
+<ul>
+<li>OAuth Implementation and OIDC Implementation (both updated 2026-12-10): access tokens from the OAuth flow "do <strong>not</strong> grant full Data API access." They can reach only <code>/me</code>, <code>/districts/{id}</code>, and <code>/users/{id}</code>. For full roster access, both pages point to Secure Sync.</li>
+<li>API Overview (updated 2026-04-02) lists four endpoints for SSO bearer tokens: <code>/me</code>, <code>/users/&lt;user id&gt;</code>, <code>/schools/&lt;school id&gt;</code>, <code>/districts/&lt;district id&gt;</code>. It adds that some schema fields are not available when queried with SSO bearer tokens. See Documentation conflicts on <code>/schools/{id}</code>.</li>
+<li>OIDC Implementation: the access token can also be used with <code>/userinfo</code> as part of the OIDC flow.</li>
+<li>The Courses page (updated 2026-03-26) says the course object cannot be accessed with an SSO user-level token.</li>
+<li>API Overview: SSO bearer tokens carry an <code>il</code> prefix. Pagination and <code>limit</code> do not work with SSO user tokens (Pagination and Response Limits, updated 2026-03-26).</li>
+<li>SSO Overview (updated 2026-07-27): a user-level access token authorizes access only to that user's data. A district-app token grants access to data across a district. District-app tokens are covered in <a href="../products/secure-sync.html#tokens-and-access">Secure Sync</a>.</li>
+<li>The identity token claims listed in OIDC Implementation and OAuth Implementation include no school or location claim. Location fields are listed on the School object; see <a href="../reference/data-model.html">Clever Data Model</a>.</li>
+<li>In a district-authorized SSO flow, <code>/me</code> returns <code>authorized_by: "district"</code> (OAuth Implementation).</li>
+</ul>
+<h2>OIDC (OIDC Implementation, updated 2026-12-10)</h2>
+<ul>
+<li>OIDC is the protocol Clever uses for user authentication. The flow is almost the same as OAuth; the key differences are that the app can receive an identity token and can use <code>/userinfo</code>.</li>
+<li>To receive identity tokens, contact Clever Support to have the application configured for OIDC.</li>
+<li>OAuth Implementation: decode and verify an identity token with a JWT library rather than parsing it manually.</li>
+<li><strong>Third-party authentication services</strong> (the page's example is AWS Cognito) typically need: a provider name; the client ID and secret; attributes request method (Clever supports <code>GET</code> and <code>POST</code>); authorize scope (Clever manages scopes through application configuration, but some providers still require <code>openid</code>); issuer <code>https://clever.com</code>.</li>
+<li><strong>Migrating to OIDC</strong> (Migrating to OIDC, updated 2026-04-02): before starting, the application must have OIDC scopes enabled. An OAuth app can then call <code>/userinfo</code> with its access token, or decode the <code>id_token</code> returned from <code>/oauth/tokens</code>. A Clever SSO application cannot support both SAML and OIDC; moving from SAML to OIDC means requesting a new OIDC-enabled application from Clever Support.</li>
+</ul>
+<h2>Discovery document (read 2026-10-22)</h2>
+<p>https://clever.com/.well-known/openid-configuration:</p>
+<ul>
+<li><code>issuer</code>: <code>https://clever.com</code></li>
+<li><code>authorization_endpoint</code>: <code>https://clever.com/oauth/authorize</code></li>
+<li><code>token_endpoint</code>: <code>https://clever.com/oauth/tokens</code></li>
+<li><code>userinfo_endpoint</code>: <code>https://api.clever.com/userinfo</code></li>
+<li><code>jwks_uri</code>: <code>https://clever.com/oauth/certs</code></li>
+<li><code>response_types_supported</code>: <code>code</code>; <code>grant_types_supported</code>: <code>authorization_code</code></li>
+<li><code>subject_types_supported</code>: <code>public</code></li>
+<li><code>id_token_signing_alg_values_supported</code>: <code>RS256</code></li>
+<li><code>scopes_supported</code>: <code>openid</code>, <code>email</code>, <code>profile</code></li>
+<li><code>token_endpoint_auth_methods_supported</code>: <code>client_secret_basic</code>, <code>client_secret_post</code></li>
+<li><code>claims_supported</code>: <code>iss</code>, <code>sub</code>, <code>aud</code>, <code>iat</code>, <code>exp</code>, <code>user_id</code>, <code>user_type</code>, <code>district_id</code>, <code>multi_role_user_id</code>, <code>email</code>, <code>email_verified</code>, <code>given_name</code>, <code>family_name</code></li>
+</ul>
+<h2>The /userinfo endpoint (The /userinfo Endpoint, updated 2026-07-27)</h2>
+<ul>
+<li><code>GET https://api.clever.com/userinfo</code> with the user's SSO bearer <code>access_token</code>.</li>
+<li>It returns only the user's role in the current login context. For all of a user's roles, call <code>/users/{id}</code> with an SSO bearer token or district-app token.</li>
+<li>The example response includes <code>sub</code>, <code>user_id</code>, <code>multi_role_user_id</code>, <code>user_type</code>, <code>district_id</code>, <code>district</code>, <code>email</code>, <code>name</code> (<code>first</code>, <code>last</code>, <code>middle</code>), <code>schools</code>, <code>given_name</code>, <code>family_name</code>, <code>email_verified</code>, and <code>authorized_by</code>. The example shows <code>schools</code> as an empty array for a teacher.</li>
+</ul>
+<h2>Button assets</h2>
+<p>Clever's SSO assets page offers downloadable buttons labeled "Log in with Clever" and "Sign up with Clever", in blue-background/white-text and white-background/blue-text variants (SVG and PNG). It offers no other labels. The page states no rule about changing the button text.</p>
+<h2>Certification</h2>
+<p>SSO certification requirements, checklists, recommendations, and timing are on <a href="../products/certification.html">Certification and Going Live</a> (SSO Certification Guide, updated 2026-10-12).</p>
+<h2>District connection and onboarding</h2>
+<ul>
+<li>District-app tokens, and the strategies for matching a Clever district to an account (including matching on the district ID from <code>/me</code> at a user's first sign-in, or a <code>state</code> value on a Log in with Clever link), are covered in <a href="../products/secure-sync.html#onboarding-and-matching-secure-sync-overview">Secure Sync</a>.</li>
+<li>Clever always uses the <strong>first</strong> redirect URI listed in the App Dashboard for Portal-initiated logins (SSO Overview).</li>
+<li>OAuth Implementation: "Districts must authorize Clever Single Sign-On connections before users can log in with them." Districts do this by connecting to the app at the district level and configuring sharing permissions. The page links the Help Center articles on connecting with districts and on sharing permissions. Invite and request workflows: see <a href="../products/district-connections.html">App Partner District Connections</a>.</li>
+</ul>
+<h2>Endpoints and setup</h2>
+<ul>
+<li>Authorization: <code>/oauth/authorize</code>. Tokens: <code>/oauth/tokens</code>. Token exchange uses HTTP Basic (OAuth Implementation); the discovery document also lists <code>client_secret_post</code>. <code>/oauth/tokens</code> accepts <code>application/x-www-form-urlencoded</code> and <code>application/json</code> bodies only (OAuth Implementation).</li>
+<li>Instant Login: <code>https://clever.com/oauth/instant-login</code> with <code>client_id</code> and <code>district_id</code>.</li>
+<li>To use OIDC, contact Clever Support to have the application configured for it (OIDC Implementation). The page carries the "Clever Complete Agreement Required" banner.</li>
+<li>Always call <code>/me</code> with an explicit API version, so the Clever user ID matches the API version the integration uses (OAuth Implementation).</li>
+<li>Token response (OAuth Implementation): Clever returns tokens when the client ID and secret are valid, <code>redirect_uri</code> exactly matches the URI where Clever sent the code, and <code>code</code> is valid. The response contains <code>access_token</code>, plus <code>id_token</code> when the app is configured for OIDC.</li>
+<li><code>email_verified</code> is <code>false</code> by default; contact Clever Support if it needs to be <code>true</code> (OIDC Implementation).</li>
+</ul>
+<h2>Token and session lifetimes</h2>
+<ul>
+<li>Authorization code: valid one minute, exchanged only once (OAuth Implementation). A repeated exchange can fail with <code>invalid_grant</code> (Best Practices &amp; Edge Cases; Testing Your SSO Integration).</li>
+<li>Tokens: OAuth Implementation states, "Tokens expire after 24 hours and cannot be refreshed. Do not use them for long-term user identification." The surrounding token response includes both <code>access_token</code> and <code>id_token</code>.</li>
+<li><code>id_token</code> <code>exp</code>: one hour after creation (OIDC Implementation; OAuth Implementation).</li>
+<li>Clever user sessions expire after 2 hours (OAuth Implementation). See Documentation conflicts on session length.</li>
+</ul>
+<h2>Clever-initiated logins</h2>
+<p>Logins started from Clever (e.g., the Portal) do not include a <code>state</code> parameter by default. OAuth Implementation: if the app requires <code>state</code>, ignore the incoming Clever-initiated login and restart authentication from the app's own site so it can include <code>state</code>.</p>
+<h2>Claims and identifiers</h2>
+<p>From OIDC Implementation and OAuth Implementation unless noted.</p>
+<ul>
+<li><strong>Identity token claims:</strong> <code>user_id</code> (Clever user ID for API versions before v3.0), <code>user_type</code>, <code>district</code>, <code>multi_role_user_id</code> (Clever user ID for v3.0 and later), <code>email</code> (if available), <code>email_verified</code>, <code>given_name</code>, <code>family_name</code>.</li>
+<li><strong>Metadata claims:</strong> <code>iss</code> (always <code>https://clever.com</code>), <code>sub</code> (multi-role user ID for v3.0 and later), <code>aud</code> (client ID), <code>iat</code>, <code>exp</code> (one hour after creation), <code>nonce</code> (must match the <code>nonce</code> from the <code>/authorize</code> request when provided).</li>
+<li><code>user_id</code> and <code>multi_role_user_id</code> are different values; <code>multi_role_user_id</code> matches <code>sub</code>.</li>
+<li>Use the user's top-level <code>id</code>, not the <code>legacy_id</code>, for later API calls (Multi-Role Users in Clever).</li>
+<li><strong><code>user_type</code> values (as of 2026-12-15):</strong> both implementation pages (updated 2026-12-10) say <code>user_type</code> is "a string with one of these values: <code>student</code>, <code>teacher</code>, <code>school_admin</code>, or <code>district_admin</code>. For staff users, the ID token returns <code>school_admin</code>, even though other Clever APIs use the name <code>staff</code>." The OIDC and OAuth pages show no sample id_token, and the <code>/userinfo</code> page's example shows <code>"user_type": "teacher"</code>. Strings emitted by live tokens have not been tested.</li>
+<li><strong>District claim name:</strong> both implementation pages document <code>district</code>. See Documentation conflicts.</li>
+<li><code>/me</code> is documented at <code>https://api.clever.com/v3.0/me</code>. <code>user_type</code> is listed among the identity token claims and appears in the <code>/userinfo</code> example; the <code>/me</code> examples show a <code>type</code> field instead. See Documentation conflicts on the value of <code>type</code>.</li>
+<li>Multi-role users: Clever SSO does not indicate which role context the user wants at login; the app determines available roles and routes the user (Multi-Role Users in Clever). User object fields and multi-role details: <a href="../reference/data-model.html">Clever Data Model</a>.</li>
+<li>Whether <code>schools</code> on <code>/userinfo</code> is populated in practice is <code>[UNVERIFIED]</code>.</li>
+<li>Multi-district users are not documented.</li>
+</ul>
+<h2>Documentation conflicts (as of 2026-10-22)</h2>
+<ul>
+<li><strong>SSO token access to <code>/schools/{id}</code>.</strong> API Overview lists it among SSO bearer token endpoints; OAuth Implementation and OIDC Implementation do not.</li>
+<li><strong>Clever session length.</strong> OAuth Implementation says Clever user sessions expire after 2 hours; Best Practices &amp; Edge Cases says Clever sessions can last up to 24 hours depending on the device.</li>
+<li><strong>District claim name.</strong> OIDC Implementation and OAuth Implementation document the <code>district</code> claim; the discovery document lists <code>district_id</code> (not <code>district</code>) in <code>claims_supported</code>; the <code>/userinfo</code> example returns both with the same value.</li>
+<li><strong><code>type</code> on <code>/me</code>.</strong> The SSO Quickstart's <code>/v3.0/me</code> example shows <code>"type": "student"</code>. OAuth Implementation's example shows <code>"type": "user"</code>, and the API v3.x changelog says <code>type</code> on <code>/me</code> returns <code>"user"</code> for any user record.</li>
+<li><strong>Clever SSO as an integration option.</strong> Clever Complete Integration Types still lists Clever Single Sign-On as an integration type; the SSO Quickstart, Overview, and Certification Guide say new standalone SSO-only integrations are not supported.</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="../products/app-partner-onboarding.html">App Partner Onboarding</a> and <a href="../products/certification.html">Certification and Going Live</a></li>
+<li><a href="../products/secure-sync.html">Clever Secure Sync</a> — rostering, district-app tokens, onboarding, Events API</li>
+<li><a href="oauth-walkthrough.html">Example OAuth/OIDC Walkthrough</a> — the flow step by step in Postman</li>
+<li><a href="ios.html">Clever SSO on iOS and iPadOS</a>, <a href="saml.html">Clever SAML Integration</a>, <a href="moodle-sso.html">Moodle SSO Integration Guide</a></li>
+<li><a href="../reference/data-model.html">Clever Data Model</a> — objects, fields, multi-role users</li>
+<li><a href="../products/anyschool-sso.html">AnySchool SSO</a> — SSO for districts not on Clever</li>
+<li><a href="../products/district-connections.html">App Partner District Connections</a></li>
+<li><a href="../reference/glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (read 2026-10-22; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>Clever Single Sign-On Quickstart Guide — https://dev.clever.com/docs/district-sso-1 (updated 2026-07-27)</li>
+<li>Clever Single Sign-On - Overview — https://dev.clever.com/docs/getting-started-with-clever-sso (updated 2026-07-27)</li>
+<li>OAuth Implementation — https://dev.clever.com/docs/oauth-implementation (updated 2026-12-10; read 2026-12-15; earlier cited as updated 2026-06-11)</li>
+<li>OIDC Implementation — https://dev.clever.com/docs/oidc-implementation (updated 2026-12-10; read 2026-12-15; earlier cited as updated 2026-07-27)</li>
+<li>The /userinfo Endpoint — https://dev.clever.com/docs/the-userinfo-endpoint (updated 2026-07-27)</li>
+<li>Migrating to OIDC — https://dev.clever.com/docs/migrating-to-oidc (updated 2026-04-02)</li>
+<li>Clever API Overview — https://dev.clever.com/docs/api-overview (updated 2026-04-02)</li>
+<li>Pagination and Response Limits — https://dev.clever.com/docs/paging-and-limits (updated 2026-03-26)</li>
+<li>Courses — https://dev.clever.com/docs/courses (updated 2026-03-26)</li>
+<li>Multi-Role Users in Clever — https://dev.clever.com/docs/multi-role-users-in-clever (updated 2026-04-02)</li>
+<li>API v3.x — https://dev.clever.com/docs/new-in-api-v3 (updated 2026-03-26)</li>
+<li>Clever Single Sign-On - Best Practices &amp; Edge Cases — https://dev.clever.com/docs/best-practices-edge-cases (updated 2026-09-14)</li>
+<li>Testing Your SSO Integration — https://dev.clever.com/docs/testing-your-sso-integration (updated 2026-10-05)</li>
+<li>Clever Complete Integration Types and Quickstart Guides — https://dev.clever.com/docs/integration-types (updated 2026-07-27)</li>
+<li>Clever Single Sign-On Certification Guide — https://dev.clever.com/docs/district-sso-certification-guide (updated 2026-10-12)</li>
+<li>Clever Single Sign-On Assets — https://dev.clever.com/docs/clever-sso-assets (updated 2026-03-26)</li>
+<li>OIDC discovery document — https://clever.com/.well-known/openid-configuration</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+<li>Not listed in <code>llms.txt</code> as of 2026-10-22 (recorded then as 404): /docs/il-design, /docs/identity-api. On 2026-12-15 the HTML URL for /docs/il-design loaded an older page and its <code>.md</code> version returned an error; /docs/identity-api was not re-checked.</li>
+</ul>
+<p><strong>clever.com</strong></p>
+<ul>
+<li>https://www.clever.com/partners (read 2026-10-19)</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

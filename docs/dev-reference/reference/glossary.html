@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Glossary | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Glossary</h1>
+<p>As of 2026-12-15. Definitions in the main list restate Clever's developer docs; each links to the topic page that cites the exact doc pages and dates.</p>
+<ul>
+<li><strong>Secure Sync:</strong> Clever's rostering API; lets an app read district data (students, teachers, sections, schools, enrollments) in a standardized format. See <a href="../products/secure-sync.html">Clever Secure Sync</a>.</li>
+<li><strong>District-app token:</strong> the token Clever creates each time a district authorizes an app; used for district-level data access. See <a href="../products/secure-sync.html#tokens-and-access">Clever Secure Sync</a>.</li>
+<li><strong>Events API:</strong> Secure Sync-only feed of created, updated, and deleted changes for a district, kept 30 days. See <a href="../products/secure-sync.html#events-api-delta-syncs-updating-data-with-events">Clever Secure Sync</a>.</li>
+<li><strong>Matchmaker:</strong> Clever Dashboard tool that matches an app's existing records (uploaded as CSV) to district records shared with the app. Secure Sync only.</li>
+<li><strong>Clever Single Sign-On (SSO):</strong> lets users sign in to an app with Clever. The dev docs list three ways a user signs in: the Clever Portal, an Instant Login link, and a Log in with Clever button. See <a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a>.</li>
+<li><strong>AnySchool:</strong> rostering for schools not on Clever, through an app's Secure Sync integration. See <a href="../products/anyschool.html">AnySchool</a>.</li>
+<li><strong>AnySchool SSO:</strong> the optional SSO step in AnySchool district setup. See <a href="../products/anyschool-sso.html">AnySchool SSO</a>.</li>
+<li><strong>Clever Complete:</strong> the subscription named in the docs' banner "Clever Complete Agreement Required." The AnySchool Quickstart says AnySchool is included with a Clever Complete subscription.</li>
+<li><strong>Clever Library:</strong> Clever no longer offers Clever Library integrations (SSO Quickstart and SSO Overview, updated 2026-07-27).</li>
+<li><strong>LMS Connect:</strong> Clever's LMS/gradebook integration: assignment and grade passback and LTI 1.3 SSO with Google Classroom, Canvas, and Schoology; requires Secure Sync. See <a href="../products/lms-connect.html">Clever LMS Connect</a>.</li>
+<li><strong>LIWC (Log in with Clever):</strong> a button on an app's own login page that sends the user to Clever's authorization endpoint. Clever "strongly" recommends supporting Portal login. Whether the button is required for certification is unclear: the SSO Certification Guide (updated 2026-10-12) calls it optional and lists it under Recommendations, but its pre-launch checklist says to support Log in with Clever entry points. See <a href="../products/certification.html">Certification and Going Live</a>.</li>
+<li><strong>SSO + Rostering integration:</strong> the integration type the SSO docs say to use for district-managed Clever SSO; "Clever no longer supports new standalone SSO-only integrations" (SSO Quickstart, updated 2026-07-27). Requires a Clever Complete agreement.</li>
+<li><strong>Clever Portal:</strong> the district-specific page where signed-in users launch their apps. The district object's <code>portal_url</code> points to it. Per OAuth Implementation, Clever-initiated logins such as Portal launches do not include a <code>state</code> parameter by default.</li>
+<li><strong>Instant Login link:</strong> a link of the form <code>https://clever.com/oauth/instant-login?client_id=&lt;ID&gt;&amp;district_id=&lt;DISTRICT_ID&gt;</code> that some districts use instead of the Portal. Per OAuth Implementation, the user goes to the Clever login page unless already authenticated.</li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong></p>
+<ul>
+<li>SSO Quickstart — https://dev.clever.com/docs/district-sso-1 (updated 2026-07-27; read 2026-10-22)</li>
+<li>SSO Certification Guide — https://dev.clever.com/docs/district-sso-certification-guide (updated 2026-10-12; read 2026-12-15)</li>
+<li>OAuth Implementation — https://dev.clever.com/docs/oauth-implementation (updated 2026-12-10; read 2026-12-15)</li>
+<li>AnySchool Quickstart — https://dev.clever.com/docs/anyschool-rostering (updated 2026-09-14; read 2026-12-15)</li>
+<li>Secure Sync Quickstart, API Overview, Events API, and Secure Sync - Overview — https://dev.clever.com/docs/secure-sync-rostering, /docs/api-overview, /docs/events-api, /docs/onboarding (read 2026-10-22)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

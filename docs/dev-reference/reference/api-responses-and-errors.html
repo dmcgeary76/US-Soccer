@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Clever API Responses, Errors, Libraries and TLS | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Clever API Responses, Errors, Libraries and TLS</h1>
+<p>As of 2026-11-05. Core content comes from the three dev.clever.com pages listed under Sources, each read 2026-11-05. Page <code>updatedAt</code> dates are in Sources. Docs change; re-check before relying on a detail.</p>
+<ul>
+<li>API Responses and Error Messages carries the banner "Clever Complete Agreement Required." Libraries and Sample Code and the TLS 1.2 page do not.</li>
+</ul>
+<h2>HTTP response codes (API Responses and Error Messages)</h2>
+<table>
+<thead>
+<tr>
+<th>HTTP response code</th>
+<th>Meaning</th>
+<th>What to do (as stated)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>200</code></td>
+<td>Success</td>
+<td>Process the response.</td>
+</tr>
+<tr>
+<td><code>400</code></td>
+<td>Bad request</td>
+<td>Check your API token, request parameters, and request body. Do not retry until you fix the request.</td>
+</tr>
+<tr>
+<td><code>400</code> + <code>Invalid grant: invalid code</code></td>
+<td>Invalid or expired authorization code</td>
+<td>The authorization code is expired or has already been exchanged. Check for unexpected retries.</td>
+</tr>
+<tr>
+<td><code>401</code></td>
+<td>Invalid auth</td>
+<td>Check your API token and request authentication. Do not retry until you fix the request.</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td>Resource not available</td>
+<td>Check your token and request URL. The resource may be unavailable, unshared, deleted, or requested with the wrong token type.</td>
+</tr>
+<tr>
+<td><code>413</code></td>
+<td>Request entity too large</td>
+<td>Your <code>limit</code> parameter may be greater than <code>10000</code>. Reduce it and try again.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td>Rate limit exceeded</td>
+<td>Wait for the rate limit window to reset, then retry.</td>
+</tr>
+<tr>
+<td><code>500</code>, <code>502</code>, <code>503</code></td>
+<td>Clever API failure</td>
+<td>Wait and retry the request.</td>
+</tr>
+<tr>
+<td><code>501</code></td>
+<td>Not implemented</td>
+<td>Your client is making an unsupported request. Try a different request. Do not retry the same request.</td>
+</tr>
+</tbody>
+</table>
+<p>For how a sync should treat a <code>404</code> on an unshared record, see <a href="../products/secure-sync.html#sync-requirements">Clever Secure Sync</a>.</p>
+<h2>Payload format (API Responses and Error Messages)</h2>
+<ul>
+<li>"Most Clever API responses are returned in JSON."</li>
+<li>You may receive an HTML response instead if you use the wrong token type for an endpoint, or request an endpoint that does not exist. The page's examples:</li>
+<li>using an Instant Login bearer token with <code>/v3.0/courses</code></li>
+<li>requesting <code>/v3.0/classes</code> instead of a supported endpoint</li>
+<li>If you receive HTML, confirm the token is correct for the endpoint and the endpoint exists. The page points to the public Postman Developer Collection for current endpoints.</li>
+</ul>
+<h2>Rate limiting (API Responses and Error Messages)</h2>
+<ul>
+<li>"Clever rate-limits requests at <strong>1200 requests per minute per bearer token</strong>. This applies to instant login tokens and district tokens." (As of 2026-11-05.)</li>
+<li>"The limit is not averaged over time. The request count resets every minute."</li>
+<li>Rate-limited responses include these headers:</li>
+<li><code>X-RateLimit-Reset</code> — Unix timestamp when the counter resets</li>
+<li><code>X-RateLimit-Limit</code> — total number of requests allowed in the period</li>
+<li><code>X-RateLimit-Remaining</code> — number of requests remaining before reset</li>
+<li><code>X-RateLimit-Bucket</code> — name of the rate-limit bucket for the request</li>
+<li>If the client exceeds the limit, Clever "returns an empty response with status <code>429 Too Many Requests</code>."</li>
+<li>See Documentation conflicts for the header values in the page's examples.</li>
+</ul>
+<h2>Retrying requests (API Responses and Error Messages)</h2>
+<ul>
+<li>"When a request fails because of a temporary problem, use exponential backoff." The page's example: wait 1 second after the first failure, 2 seconds after the second, 4 seconds after the third.</li>
+<li>"If the request still fails after five retries, stop the sync and try again later."</li>
+<li>"Do <strong>not</strong> retry requests that fail because of invalid input, invalid auth, or unsupported endpoints until you fix the request itself."</li>
+</ul>
+<h2>Is Clever down? (API Responses and Error Messages)</h2>
+<ul>
+<li>"A full Clever outage is uncommon, but individual parts of the API can still experience issues."</li>
+<li>Check status.clever.com for current status and past incidents, or to subscribe to updates.</li>
+</ul>
+<h2>Libraries and sample code (Libraries and Sample Code)</h2>
+<ul>
+<li><strong>iOS:</strong> "The Clever iOS SDK has been deprecated." For Clever SSO in a native iOS app, the page points to https://dev.clever.com/docs/ios. See <a href="../auth/ios.html">iOS</a>.</li>
+<li><strong>You may not need a library.</strong> Clever's REST API and authentication flows work over standard HTTP. If your stack can send HTTP requests, receive HTTP responses, and parse JSON, "then you already have everything you need to build a Clever integration."</li>
+<li><strong>OAuth 2.0 libraries:</strong> "You usually do not need a specialized OAuth client library for Clever. In most cases, the OAuth flow only requires standard HTTP requests." Evaluate OAuth 2.0 libraries, not OAuth 1.0a: "Clever does not support OAuth 1.0a."</li>
+<li><strong>API libraries:</strong> "Clever does not maintain official API libraries." To generate a client library, use the Swagger file at https://github.com/Clever/swagger-api.</li>
+<li><strong>Community-supported libraries</strong> wrap REST API access with object interfaces and "generally help with data access after you already have tokens." Banner: "Clever does not actively maintain these libraries, though Clever may review and merge incoming pull requests." Listed (as of 2026-11-05):</li>
+<li><code>clever-php</code>, <code>clever-java</code>, <code>clever-ruby</code>, <code>clever-csharp</code>, <code>clever-python</code>, <code>clever-go</code>, <code>clever-js</code> (all under https://github.com/Clever/)</li>
+<li><strong>AI coding assistants:</strong></li>
+<li>Use <code>llms.txt</code> (https://dev.clever.com/llms.txt), "a plain-text, machine-readable documentation index" linking to Markdown versions of the docs pages.</li>
+<li>"Also provide" Clever Integration Anti-Patterns &amp; Edge Cases (https://dev.clever.com/docs/integration-anti-patterns-edge-cases), which "summarizes common implementation failures involving identifiers, multi-role users, syncs, SSO, retries, and pagination."</li>
+<li>"Validate AI-generated code and guidance against a Clever sandbox district, the relevant API documentation, and certification requirements before you go live."</li>
+<li><strong>Sample code:</strong> a demo application with Secure Sync, SSO, and Events sync examples: https://github.com/KatieTGardner/clever-demo-app.</li>
+</ul>
+<h2>TLS 1.2 requirement (Updating to use TLS 1.2 on connection to Clever API)</h2>
+<ul>
+<li>"Starting <strong>August 16th 2021</strong>, the Clever API requires calling code and programs to use TLS 1.2." "Code and packages using TLS 1.0 or 1.1 can no longer make requests to api.clever.com."</li>
+</ul>
+<p>Per-stack tips, as the page gives them (code copied exactly):</p>
+<table>
+<thead>
+<tr>
+<th>Stack</th>
+<th>What the page says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Java</td>
+<td>On Java 1.7, or Java 1.6 update 111 or later, you can set the <code>https.protocols</code> system property when starting the JVM to enable additional protocols for connections made using the <code>HttpsURLConnection</code> class, for example <code>Dhttps.protocols=TLSv1.2</code> (as written on the page). Java 1.6 before update 111, or earlier, does not support TLS 1.1 and 1.2; update Java. If you use another library such as Apache HttpClient, see that row.</td>
+</tr>
+<tr>
+<td>Apache-HttpClient</td>
+<td>Use <code>SSLConnectionSocketFactory</code> to set the TLS version, passing <code>new String[] { "TLSv1.2" }</code>, then <code>HttpClients.custom().setSSLSocketFactory(sslsf).build()</code>.</td>
+</tr>
+<tr>
+<td>Jakarta Commons-HttpClient</td>
+<td>End of life. Upgrade to Apache-HTTPClient and follow its guidance.</td>
+</tr>
+<tr>
+<td>builtin .NET</td>
+<td>The page links a Microsoft guide on upgrading to TLS 1.2 across .NET Framework versions.</td>
+</tr>
+<tr>
+<td>RestSharp</td>
+<td>Add this line above the first request to Clever: <code>ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 \| SecurityProtocolType.Tls11 \| SecurityProtocolType.Tls;</code></td>
+</tr>
+<tr>
+<td>Python: urllib3</td>
+<td>With urllib3 on Python 3.6, use the pyOpenSSL package (<code>python3 -m pip3 install pyOpenSSL</code>). "In certain cases, you might have to opt into using pyOpenSSL" with <code>import urllib3.contrib.pyopenssl</code> and <code>urllib3.contrib.pyopenssl.inject_into_urllib3()</code>.</td>
+</tr>
+<tr>
+<td>libcurl</td>
+<td>Ubuntu: <code>sudo apt-get update &amp;&amp; sudo apt-get install --only-upgrade openssl</code>; "may also need" <code>sudo apt-get update &amp;&amp; sudo apt-get install --only-upgrade libssl-dev</code>. RedHat Enterprise Linux or CentOS: <code>sudo yum update openssl libcurl</code>.</td>
+</tr>
+<tr>
+<td>Go</td>
+<td>Go 1.13 or above supports TLS 1.2 by default; no changes needed. Older Go: set the TLS client config's <code>MinVersion</code> to <code>tls.VersionTLS12</code>. For the fasthttp library, the page links a GitHub issue on creating a TLS configuration.</td>
+</tr>
+</tbody>
+</table>
+<h2>Documentation conflicts (as of 2026-11-05)</h2>
+<ul>
+<li><strong>Rate limit value.</strong> API Responses and Error Messages states the limit is 1200 requests per minute per bearer token. Both of its example responses show <code>X-RateLimit-Limit: 1800</code>.</li>
+<li><strong>RestSharp link target.</strong> On the TLS 1.2 page, the link text "RestSharp" points to https://app.launchdarkly.com/.</li>
+</ul>
+<p>No <code>https://dev.clever.com/docs/</code> links on these three pages returned 404 on 2026-11-05.</p>
+<h2>Related</h2>
+<ul>
+<li><a href="../products/secure-sync.html">Clever Secure Sync</a> (pagination, <code>limit</code>, 404 handling during syncs, status page)</li>
+<li><a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a></li>
+<li><a href="../auth/oauth-walkthrough.html">OAuth walkthrough</a></li>
+<li><a href="../auth/ios.html">iOS</a></li>
+<li><a href="../products/attendance.html">Clever Attendance Data</a></li>
+<li><a href="api-v3-upgrade.html">Clever API v3.x Upgrade Guide and FAQs</a></li>
+<li><a href="data-model.html">Clever Data Model</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (all read 2026-11-05; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>API Responses and Error Messages — https://dev.clever.com/docs/error-messages (updated 2026-09-16)</li>
+<li>Libraries and Sample Code — https://dev.clever.com/docs/libraries (updated 2026-09-14)</li>
+<li>Updating to use TLS 1.2 on connection to Clever API — https://dev.clever.com/docs/updating-to-use-tls-12-on-connection-to-clever-api (updated 2026-03-26)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

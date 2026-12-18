@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Clever SAML Integration | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Clever SAML Integration</h1>
+<p>As of 2026-11-05. Core content comes from the three dev.clever.com SAML pages listed under Sources, each read 2026-11-05. Page <code>updatedAt</code> dates are in Sources. Docs change; re-check before relying on a detail.</p>
+<p>In a Clever SAML integration, Clever acts as the SAML <strong>identity provider</strong> and the partner's application is the <strong>service provider</strong>. This is separate from Clever's OAuth/OIDC SSO; see <a href="clever-oidc-sso.html">Clever SSO / OIDC</a>.</p>
+<h2>Agreement banner</h2>
+<ul>
+<li>All three SAML pages carry the banner "Clever Complete Agreement Required": "This feature is included with a Clever Complete subscription." The banner points to https://www.clever.com/developer-signup or the Application Success Manager.</li>
+</ul>
+<h2>Terminology (Building a SAML App)</h2>
+<p>The page defines these terms:</p>
+<ul>
+<li><strong>Identity Provider:</strong> "In this case, Clever." It "provides authentication, in other words, confirming the identity of a user."</li>
+<li><strong>Service Provider:</strong> "In this case, your application." It "requests authentication and is where the user will end up after being authenticated."</li>
+<li><strong>Assertions/Claims:</strong> "The attributes that are used to verify the identity of the user. If the assertions match the values that belong to the user, the user will be authenticated."</li>
+</ul>
+<h2>When SAML fits versus OAuth/OIDC</h2>
+<p>All three pages carry the same overview text.</p>
+<ul>
+<li>Clever "offers the ability to connect with your application as a SAML identity provider." The connection type "requires more configuration steps for districts, but can be quick to set up within Clever."</li>
+<li><strong>Security trade-off (stated by the docs):</strong> "As SAML does not offer authorization and scoping, we consider it to be less secure."</li>
+<li><strong>Recommendation:</strong> "In general, we recommend that you build out an OAuth or OIDC integration." The pages continue: "However, if you need a quick way to get a connection established and help teachers and students start logging in as soon as possible, then a SAML connector can be a useful tool."</li>
+<li><strong>District effort:</strong> each page repeats that "relying on a SAML connection can require more work from district administrators during setup than an OAuth integration would. Please be sure to consider this before proceeding."</li>
+<li><strong>Not out-of-the-box:</strong> "While Clever does support SAML connections, it does not work out-of-the-box like other parts of the Clever product, so there are some configuration steps that will require working with our Partner Engineering team."</li>
+<li><strong>Management:</strong> once the connector is set up, the partner "can choose to make it publicly available in the Clever application search." "For the most part," the connector is managed "through a Clever dashboard just as you would manage any other integration type with Clever. The one difference will be the need to manage customer-specific configuration values."</li>
+</ul>
+<h3>SAML apps and other scopes</h3>
+<ul>
+<li>SAML and Building a SAML App: "If you think you will want rostering data, or if you expect to upgrade to use OAuth with a Clever Single Sign-On integration in the future, please be aware that those scopes cannot be added to a SAML app. You will instead be provided with a separate app that supports those scopes."</li>
+<li>Building a SAML App: "If you are building an OAuth integration, you cannot use the same developer dashboard to manage your SAML connector. Be sure to ask for an additional developer account if you plan on starting an OAuth integration."</li>
+<li>Migrating to OIDC: "A Clever SSO application cannot support both SAML and OIDC on the same application." To move from SAML to OIDC, "request a new OIDC-enabled application from Clever Support." (Also recorded in <a href="clever-oidc-sso.html">Clever SSO / OIDC</a>.)</li>
+<li>The Quickstart says more detail is in "our additional SAML guides in the left side menu in the Clever Single Sign-On section."</li>
+</ul>
+<h2>Requesting access (Building a SAML App)</h2>
+<ul>
+<li>Email application-interest@clever.com "so that we can issue you an account to access your SAML connector dashboard." The Quickstart and SAML overview pages give the same address for anyone "interested in creating a SAML connector."</li>
+<li>Have this information ready:</li>
+<li>Your name</li>
+<li>Your email address</li>
+<li>The name of your application</li>
+<li>A 200x200 png file for your application's icon</li>
+<li>If all customers will use the same <strong>ACS URL</strong>, <strong>Entity ID</strong>, <strong>Login URL</strong>, or <strong>Name ID Format</strong>, those values. The page says: "If these values are consistent across customers, we can save them a step by hardcoding the values and removing the need for these configuration steps on the district side of things."</li>
+<li>"If possible, please provide a metadata file"</li>
+<li>"Finally, please let us know how you are planning to map the attributes for your SAML assertions."</li>
+</ul>
+<h2>Default SAML configuration (Building a SAML App)</h2>
+<p>"By default, we will assume the following. If any of these will not be true for your SAML connection, please notify the Partner Engineering team in your email."</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assertion encryption</td>
+<td>Assertions will not be encrypted</td>
+</tr>
+<tr>
+<td>Hash algorithm</td>
+<td>SHA-1</td>
+</tr>
+<tr>
+<td>Assertion signing</td>
+<td>Assertions will be signed</td>
+</tr>
+<tr>
+<td>Response signing</td>
+<td>Responses will not be signed</td>
+</tr>
+<tr>
+<td>Signing certificate in response</td>
+<td>Will not be included</td>
+</tr>
+<tr>
+<td>Entity ID</td>
+<td>You will use a unique Entity ID</td>
+</tr>
+</tbody>
+</table>
+<h2>Attributes</h2>
+<ul>
+<li>The docs do not list specific SAML attribute names. Building a SAML App asks partners to say "how you are planning to map the attributes for your SAML assertions."</li>
+<li>The page's testing example uses email: "if your SAML connection will be making assertions on email address, please ensure that there is a user account in your app that has the same email address as a user in your sandbox district."</li>
+</ul>
+<h2>What Clever sets up (Building a SAML App)</h2>
+<p>"Given this information, Clever Partner Engineering will get the following set up for you":</p>
+<ul>
+<li>A developer dashboard. "You'll be able to access all relevant SAML IdP information from this dashboard."</li>
+<li>A sandbox demo district with test users.</li>
+<li>An established connection between the developer dashboard and the sandbox district "with SAML configurations according to your specifications."</li>
+</ul>
+<h2>Testing with a sandbox district (Building a SAML App)</h2>
+<ul>
+<li>"If all the information you provided was correct and the configuration steps have been completed on the <strong>Service Provider's</strong> end, you can already begin testing!"</li>
+<li>"You will want to ensure that your <strong>Service Provider</strong> app has provisioned accounts that can be accessed using claims on attributes belonging to your sandbox district users." (See the email example under Attributes.)</li>
+<li>"You can test the connection from your Service Provider dashboard if you have one." Otherwise the page points to "Testing Logins" (<code>/docs/il-testing</code>), which was recorded as 404 on 2026-11-05 (as of 2026-12-15 its <code>.md</code> version returns an error and the HTML URL loads an older page); see Documentation conflicts.</li>
+</ul>
+<h2>Going live (Building a SAML App)</h2>
+<ul>
+<li>"Once testing is complete, our Partner Engineering team will work with you to move your SAML connector to the production environment in Clever so that you can get started connecting with districts and end users!"</li>
+<li>The SAML pages give no certification steps or timeline for SAML connectors.</li>
+</ul>
+<h2>Documentation conflicts (as of 2026-11-05)</h2>
+<ul>
+<li><strong>Broken and legacy links</strong> (recorded as 404 on 2026-11-05; <code>/docs/il-testing</code> was re-checked 2026-12-15 and its <code>.md</code> version returns an error while the HTML URL loads an older page; the other two were not re-checked):</li>
+<li><code>/docs/oauth-oidc-overview</code> ("1. OAuth and OIDC Overview"), linked from SAML Integration Quickstart Guide, SAML, and Building a SAML App.</li>
+<li><code>/docs/il-testing</code> ("Testing Logins"), linked from Building a SAML App. (The same URL is recorded as broken on <a href="../products/app-partner-onboarding.html">App Partner Onboarding</a>, linked from the SSO Certification Guide.)</li>
+<li>The SAML Integration Quickstart Guide's table of contents links to <code>https://dev.clever.com/null/null#clever-saml-integration</code>, which returned 404.</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="clever-oidc-sso.html">Clever SSO / OIDC</a> (OAuth/OIDC SSO, including Migrating to OIDC)</li>
+<li><a href="oauth-walkthrough.html">Clever OAuth walkthrough</a></li>
+<li><a href="../products/app-partner-onboarding.html">App Partner Onboarding</a> (Clever Complete integration types; dashboard SSO, which also uses SAML)</li>
+<li><a href="../products/certification.html">Certification and Going Live</a></li>
+<li><a href="../products/anyschool-sso.html">AnySchool SSO</a> (district IdP SAML into Clever, a different direction from this page)</li>
+<li><a href="../products/secure-sync.html">Clever Secure Sync</a></li>
+<li><a href="../reference/glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (all read 2026-11-05; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>SAML Integration Quickstart Guide — https://dev.clever.com/docs/saml (updated 2026-03-26)</li>
+<li>SAML — https://dev.clever.com/docs/saml-overview (updated 2026-03-26)</li>
+<li>Building a SAML App — https://dev.clever.com/docs/saml-getting-started (updated 2026-03-26)</li>
+<li>Migrating to OIDC (cross-reference only) — https://dev.clever.com/docs/migrating-to-oidc (updated 2026-04-02)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

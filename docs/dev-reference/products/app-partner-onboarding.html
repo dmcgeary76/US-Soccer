@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>App Partner Onboarding | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>App Partner Onboarding</h1>
+<p>As of 2026-10-22. Core content comes from the dev.clever.com pages listed under Sources, each read 2026-10-22. Docs change; re-check before relying on a detail. Certification and going live are on <a href="certification.html">Certification and Going Live</a>.</p>
+<h2>Time estimates</h2>
+<ul>
+<li>The dev docs give <strong>no build-time estimate</strong>. All three certification guides say build time varies with "business needs, data model, and technical constraints": the SSO guide says "varies based on"; the Secure Sync and LMS Connect guides say "varies depending on".</li>
+<li>For the onboarding timeline, the only duration the docs give is the certification review: "We typically allow 1 - 2 weeks to complete the certification after submission." See <a href="certification.html">Certification and Going Live</a>.</li>
+</ul>
+<h2>Supported integration types</h2>
+<p>From What is Clever? and Clever Complete Integration Types.</p>
+<ul>
+<li><strong>A Clever Complete agreement is required.</strong> Most product guide pages carry the banner "Clever Complete Agreement Required." The Certification Overview says to contact the Application Success Manager or application-interest@clever.com to secure a Clever Complete agreement for Secure Sync, SSO + Rostering, or LMS Connect.</li>
+<li>A Clever Complete subscription can include Secure Sync, SSO + Rostering, LMS Connect, AnySchool Rostering, and SAML integrations (What is Clever?).</li>
+<li>Clever no longer offers Clever Library integrations (banner on What is Clever?, Getting Started, Integration Types, Certification Overview, Going Live).</li>
+<li>Clever no longer supports new standalone SSO-only integrations; Clever SSO is to be used as part of an SSO + Rostering integration (banner on the SSO pages). See <a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a>.</li>
+</ul>
+<p>Comparison table from Integration Types:</p>
+<table>
+<thead>
+<tr>
+<th>Integration type</th>
+<th>Managed by</th>
+<th>Best for</th>
+<th>Includes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clever Secure Sync</td>
+<td>District administrators</td>
+<td>Apps that need full roster data and district-managed provisioning</td>
+<td>Full roster data, district-app tokens, access to the Data API</td>
+</tr>
+<tr>
+<td>Clever LMS Connect</td>
+<td>District administrators</td>
+<td>Apps that already use Secure Sync and want grade passback or LTI SSO</td>
+<td>Grade passback, LTI 1.3 SSO, LMS-specific workflows</td>
+</tr>
+<tr>
+<td>Clever Single Sign-On</td>
+<td>District administrators</td>
+<td>Apps that need district-managed login with a limited user profile</td>
+<td>SSO, Clever ID, full name, email address, district</td>
+</tr>
+<tr>
+<td>AnySchool Rostering</td>
+<td>District administrators</td>
+<td>Apps that already use Secure Sync and want to support schools that are not on Clever</td>
+<td>Secure Sync-style rostering for off-Clever schools</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Clever SSO:</strong> the SSO pages say SSO is to be used as part of an SSO + Rostering integration (see Documentation conflicts).</li>
+<li><strong>AnySchool</strong> (Integration Types): requires a Secure Sync integration. Not a separate integration and needs no additional code, but requires additional scopes. Enabled on the production application by default. See <a href="anyschool.html">AnySchool</a>.</li>
+<li><strong>LMS Connect:</strong> requires a Secure Sync integration (Integration Types); "only available to existing Secure Sync partners," and endpoints are v3.1 only (LMS Connect Overview and Certification Guide). Supports assignment and grade passback with Google Classroom, Canvas, and Schoology (Integration Types).</li>
+<li>The Certification Overview links an "Integration Picker" for partners unsure which type to pursue.</li>
+</ul>
+<h2>Step 1: Create the development application (Getting Started)</h2>
+<ol>
+<li>Register at https://www.clever.com/developer-signup.</li>
+<li>Request access to additional integration types. For Clever Single Sign-On, Secure Sync, or LMS Connect, contact application-interest@clever.com.
+   - Integration Types: "By default, your Clever development app includes <strong>Clever Single Sign-On</strong> scopes." Secure Sync and LMS Connect scopes are requested from application-interest@clever.com.</li>
+<li>Build in a sandbox district during development.</li>
+<li>Plan for certification before working with live district data. Access to live district data requires Clever certification.</li>
+<li>For a multi-application environment, contact integrations@clever.com.</li>
+</ol>
+<p><strong>Dashboard access (Getting Started; Security and Privacy):</strong></p>
+<ul>
+<li>The username is the email address; the password is set when accepting the account invite.</li>
+<li>Dashboard SSO uses a SAML connection; configure it through integrations@clever.com. During setup and testing, password access remains available for admin users, and can remain available afterward by request. After SSO verification, password logins are disabled by default unless requested otherwise.</li>
+<li>Security and Privacy: Clever requires all app account users to enable SSO or two-factor authentication "by <strong>June 30th, 2023</strong>." Options: App Dashboard SSO, Sign in with Google, or two-factor authentication.</li>
+<li>Team members can be added by a dashboard owner (Setting up Clever Single Sign-On: Team tab).</li>
+</ul>
+<h2>Step 2: Learn the dashboard (Setting up Clever Single Sign-On)</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Home</td>
+<td>District connections. By default, the developer account should already be connected to a sandbox <code>#DEMO</code> district with test users.</td>
+</tr>
+<tr>
+<td>Clever Training</td>
+<td>Links to Clever training modules.</td>
+</tr>
+<tr>
+<td>Data Browser</td>
+<td>Browse users and other objects connected to the app. Not available without the Secure Sync access tier.</td>
+</tr>
+<tr>
+<td>Analytics</td>
+<td>Basic SSO usage data once connected to production users.</td>
+</tr>
+<tr>
+<td>Dev Tools</td>
+<td>Documentation links and tooling.</td>
+</tr>
+<tr>
+<td>Library</td>
+<td>Tooling for Library integrations.</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>App information, client credentials, SSO settings.</td>
+</tr>
+<tr>
+<td>Team</td>
+<td>Dashboard user management.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Settings tabs:</strong></p>
+<ul>
+<li><strong>General:</strong> profile settings; API credentials (client ID and secret); image settings (the app icon shown to district users after certification; the page says "At this time, you are unable to update this image in the dashboard. If you need, you can send your icon to integrations@clever.com in 200x200 png format."); additional info listing API scopes. For the Single Sign-On tier the page lists <code>read:district_admins_basic</code>, <code>read:school_admins_basic</code>, <code>read:students_basic</code>, <code>read:teachers_basic</code>, <code>read:user_id</code>.</li>
+<li><strong>Integration.</strong> Two settings are marked REQUIRED for an SSO integration:</li>
+<li><strong>OAuth Settings / Redirect URIs.</strong> Multiple URIs go on separate lines. Unless otherwise specified, Clever uses the first URI in the list.</li>
+<li><strong>Supported User Types</strong> (under Additional Settings). Controls which user types can use SSO through the app.</li>
+<li>The same tab has <strong>Enable events</strong>, which the page says is not relevant to SSO. Events are opt-in for Secure Sync integrations; see <a href="secure-sync.html#events-api-delta-syncs-updating-data-with-events">Clever Secure Sync</a>.</li>
+<li><strong>District Setup:</strong> see the Help Center article "For App Partners: District setup recommendations."</li>
+</ul>
+<h2>Step 3: Build</h2>
+<p>Clever's Getting Started page says to choose the guide that matches the integration type, then use the product guide to build and test. The certification guides list what Partner Engineering checks. Below, each item is labeled by where it appears: certification <strong>requirement</strong>, <strong>pre-launch checklist</strong>, or <strong>recommendation / best practice</strong>.</p>
+<h3>SSO portion of SSO + Rostering</h3>
+<p><strong>Certification requirements (SSO Certification Guide):</strong></p>
+<ul>
+<li>Use the authorization grant flow.</li>
+<li>Review the shared-devices SSO guidelines (Keeping SSO Secure).</li>
+<li>Use all relevant data from the Clever API.</li>
+<li>Use API v3.0 or v3.1 for all new integrations.</li>
+<li>Clearly indicate to users that they are logged in to the correct account.</li>
+<li>Use the Clever ID as the primary identifier for Clever users.</li>
+<li>Match users on Clever ID or email address during login.</li>
+<li>Allow users to log in on the primary redirect URI, secured with HTTPS.</li>
+<li>Show a friendly error screen when logins fail.</li>
+<li>Provide a "Log Out" button.</li>
+<li>The default (first) redirect URI must be publicly accessible. This comes from a callout on Testing Your SSO Integration, not from the SSO Certification Guide's requirements list.</li>
+</ul>
+<p><strong>Pre-launch checklist (SSO Certification Guide):</strong></p>
+<ul>
+<li>Configure the exact HTTPS redirect URI, including any trailing slash.</li>
+<li>Support Clever Portal, Instant Login, and Log in with Clever entry points (see Documentation conflicts on Log in with Clever).</li>
+<li>Make authorization-code exchange idempotent so duplicate callbacks do not trigger a second exchange.</li>
+<li>Call <code>/v3.0/me</code> with an explicit API version and define routing for multi-role users.</li>
+<li>Render an empty state for users with no sections when the app relies on roster data.</li>
+<li>Account for access-token expiration and the app's own session behavior.</li>
+</ul>
+<p><strong>Recommendations (SSO Certification Guide):</strong> add a Log in with Clever button on the login page; prompt users for required fields not available from the API during first login; use available Clever data such as name and email; support UTF-8 names; override existing sessions on new Clever auth requests to support students on shared devices.</p>
+<p><strong>Best practices (Best Practices &amp; Edge Cases):</strong></p>
+<ul>
+<li>Do not exchange the same authorization code more than once.</li>
+<li>Support logins from the Clever Portal or an Instant Login link; do not redirect those users back to the app's own login page.</li>
+<li>Make sure the first redirect URI can handle logins for all districts without extra parameters or district-specific subdomains. A common pattern is one centralized redirect URI that routes users after login.</li>
+<li>Use HTTPS on the production redirect URI and the rest of the app.</li>
+<li>Do not rely on district context stored in the browser; pass <code>district_id</code> when the district is known, and, if the app runs in a kiosk or lockdown browser, complete SSO before the locked session starts.</li>
+<li>Collect required fields Clever SSO does not provide (for example, school) during first login.</li>
+</ul>
+<p><strong>Edge cases the page describes:</strong></p>
+<ul>
+<li><strong><code>state</code> parameter:</strong> Clever-initiated logins carry no <code>state</code>. Apps that require it (for example, with Okta or Auth0) detect such logins, do not complete authentication from them, and restart authentication from their own site with their own <code>state</code>.</li>
+<li><strong><code>return_unshared=true</code>:</strong> sends an <code>error=unauthorized-user</code> to the redirect URI instead of a Clever-hosted error page when the user lacks access; the callback must handle an error-only request. Do not set it on the final app tried, to avoid infinite loops.</li>
+<li><strong><code>confirmed=false</code>:</strong> prompts Clever to confirm a student's identity on shared devices (students only).</li>
+<li><strong>Single Logout:</strong> Clever does not support SLO.</li>
+<li><strong>Impersonation flag:</strong> on request to Clever Support, impersonated logins include <code>loginas_by_admin=true</code>.</li>
+</ul>
+<p><strong>Secrets (Keeping SSO Secure):</strong> the client secret should only exist on the backend server; the frontend sends the code to the backend, which performs the server-to-server call to <code>/oauth/tokens</code>. The page recommends environment variables or a secrets manager, and rotating the secret in Dashboard &gt; Settings &gt; App Settings &gt; Rotate Secret if it is exposed.</p>
+<p><strong>Identifiers (Security and Privacy):</strong> the email in the OAuth token is not verified by Clever; always use the Clever User ID as the primary identifier.</p>
+<p>Detail: <a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a>.</p>
+<h3>Secure Sync (rostering)</h3>
+<p><strong>Certification requirements (Secure Sync Certification Guide):</strong> use Clever ID as the primary identifier for all data types; use all relevant data from the API; use API v3.0 or v3.1 for all new integrations; have a strategy for matching existing users to Clever data; update data at least once per day ("updates upon login suffice"); archive records when data is unshared or deleted and restore them if the Clever ID reappears (including terms and courses); handle missing non-required fields; tie historical data to student records if tracking historical data; preserve student-teacher associations if applicable.</p>
+<p><strong>Pre-launch checklist (Secure Sync Certification Guide):</strong></p>
+<ul>
+<li>A district and record-matching strategy, chosen and tested before onboarding production districts.</li>
+<li>Storage of the Clever district ID, the district-app token, or both.</li>
+<li>An initial full sync, and a retained full-resync path.</li>
+<li>A sync at least daily, plus an on-demand sync option.</li>
+<li>Handling for unshared-record <code>404</code> responses without stopping the district sync.</li>
+<li>Handling for multi-role users, multi-school enrollments, missing optional fields, and zero-section users.</li>
+<li>A decision on how manual edits in the app interact with Clever-synced data.</li>
+<li>Requests for sensitive fields only when needed, and handling of their absence.</li>
+</ul>
+<p>Detail: <a href="secure-sync.html">Clever Secure Sync</a> and <a href="../reference/data-model.html">Clever Data Model</a>.</p>
+<h3>LMS Connect</h3>
+<p>From the LMS Connect Certification Guide:</p>
+<ul>
+<li>Integration requirements: assignment creation, assignment updates, assignment deletion, and submission updates across the states <code>created</code>, <code>submitted</code>, <code>returned</code>, <code>reclaimed</code>. LTI support is optional.</li>
+<li>Pre-launch checklist: confirm <code>lms_state</code> shows LMS matching is complete before writing assignments or submissions; use the district-app token and API v3.1; store assignment IDs when created; set 15–60 second timeouts for assignment and submission writes; follow grade-passback pagination links within two hours; test provider-specific requirements for every supported LMS; validate signed LTI 1.3 launch tokens before using launch claims.</li>
+<li>Design questions the LMS Connect Overview asks partners to answer first: when to push assignments to the LMS gradebook, when to push student results, and whether to import assignment or submission changes made in the LMS.</li>
+</ul>
+<h3>Security and privacy obligations (Security and Privacy)</h3>
+<ul>
+<li>Never send district-app tokens, client secrets, or authorization headers by email or other unencrypted channels. If Clever detects this, it resets the token or secret within 24 hours.</li>
+<li>Before initiating connections through Clever, have a signed contract with the district and be onboarded as an official district vendor. These contracts outline PII use and must specify whether the app may store user emails.</li>
+<li>All partners must agree to Clever's Terms of Use and comply with FERPA, COPPA, and state laws such as CCPA. Clever does not decide whether a partner's PII use is compliant.</li>
+</ul>
+<h2>Step 4: Test</h2>
+<h3>Tools</h3>
+<ul>
+<li><strong>Postman</strong> is the recommended way to make manual API requests. Fork the collections and the <strong>Development</strong> environment from the Clever Postman workspace, and select that environment before sending requests (Exploring the Clever API).</li>
+<li>Token per collection: Identity API uses an SSO <code>access_token</code>; Data API uses a district-app token; Events API needs Events enabled under Settings &gt; Integration.</li>
+</ul>
+<h3>SSO testing (Testing Your SSO Integration)</h3>
+<ul>
+<li>Configure <strong>Supported user types</strong> and <strong>Redirect URI</strong> under Settings &gt; Integration first. The redirect URI list is an allowlist; an unlisted URI returns an error.</li>
+<li>"Your default redirect URI must be publicly accessible for certification."</li>
+<li>Recommended test path: the <strong>SSO Test Plan</strong> spreadsheet linked from the page.</li>
+<li>Default sandbox credentials "commonly look like this": students use <code>student_number</code>, teachers <code>teacher_number</code>, school admins <code>staff_id</code>, as both username and password.</li>
+<li>The school picker cannot find a sandbox district by school name; use the sandbox district ID, or add <code>district_id</code> to the authorize URL.</li>
+<li><strong>Log in as…</strong> (in a development account, type a test user's name while viewing a district). The page says this shortcut does not work in production without Secure Sync access. Login As does not pass a <code>redirect_uri</code>, so it uses the first redirect URI, like Portal and Instant Login launches. Do not reorder redirect URIs to switch environments, because all Clever-initiated logins, including live districts, go to the first URI.</li>
+<li>Secure Sync subscribers can also log in as users from the Data Browser.</li>
+<li>Native iOS: test with and without the app installed and confirm the same authorization code is not exchanged twice.</li>
+<li>Access to manage the default sandbox district is not required, but Clever can grant it on request with an email address not already tied to a Clever account.</li>
+</ul>
+<h3>Secure Sync testing</h3>
+<ul>
+<li>Default sandbox, Clear Water ISD, Certification ISD, and custom sandbox districts: see <a href="secure-sync.html#testing-testing-your-secure-sync-integration">Clever Secure Sync</a>.</li>
+<li><strong>Custom sandbox districts (Custom Sandbox Districts):</strong> Clever only creates them for Secure Sync integrations (Testing Your SSO Integration). Request from Clever Support with an unused email address and a name in the form <code>#DEMO &lt;app name&gt;</code>. Set up the district admin account, configure data sync (choose a SIS, then manual SFTP), and configure a login method (Clever recommends Clever Authentication for testing). Each sync must include <code>schools.csv</code>, <code>students.csv</code>, <code>teachers.csv</code>, <code>sections.csv</code>, and <code>enrollments.csv</code>; <code>admins.csv</code> is optional. Connect to a dev app with the app's District Signup URL, or to a production app by inviting the sandbox district ID. Share data (Clever usually recommends sharing by district), then click <strong>Launch Now</strong> in the app dashboard.</li>
+</ul>
+<h3>LMS Connect testing</h3>
+<p>See <a href="lms-connect.html#testing-testing-your-lms-connect-integration">Clever LMS Connect</a>.</p>
+<h2>Step 5: Certify and go live</h2>
+<p>See <a href="certification.html">Certification and Going Live</a>.</p>
+<h2>Documentation conflicts and broken links (as of 2026-10-22)</h2>
+<ul>
+<li><strong>Clever SSO as an integration type.</strong> Integration Types still lists Clever Single Sign-On as a standalone type that district admins can search for and add. The SSO pages say new standalone SSO-only integrations are not supported.</li>
+<li><strong>Default dev app scopes.</strong> Integration Types says dev apps include SSO scopes by default. Getting Started says to contact application-interest@clever.com for SSO access.</li>
+<li><strong>Daily sync.</strong> The Secure Sync pre-launch checklist says "Sync at least daily and provide an on-demand sync option"; the certification requirement says "Update data at least once per day (updates upon login suffice)."</li>
+<li><strong>Stale date (not a conflict).</strong> Security and Privacy (updated 2026-03-26) still states the dashboard SSO/2FA requirement as "by June 30th, 2023."</li>
+<li><strong>Links to legacy pages in current pages.</strong> These were recorded as returning 404 on 2026-10-22. On 2026-12-15 the <code>.md</code> version of each returns an error and none is listed in <code>llms.txt</code>, but the HTML URL loads an older page. Links: <code>/docs/il-testing</code> ("Testing Logins", linked from the SSO Certification Guide checklist); <code>/docs/district-getting-started</code> (linked from Integration Types, LMS Connect pages, OAuth Implementation, and Testing Your LMS Connect Integration); <code>/docs/district-sso</code> (Integration Types); <code>/docs/il-design</code> (Keeping SSO Secure, for CSRF guidance); <code>/docs/il-implicit-grant</code> (Best Practices &amp; Edge Cases); <code>/docs/student-contacts</code> (Initializing and Syncing Data, Users); <code>/docs/migrating-to-api-30</code> (API Overview); <code>/docs/clever-secure-sync-certification-guide-copy</code> (Certification Overview, for the LMS certification guide).</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="certification.html">Certification and Going Live</a></li>
+<li><a href="district-connections.html">App Partner District Connections</a></li>
+<li><a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a></li>
+<li><a href="secure-sync.html">Clever Secure Sync</a></li>
+<li><a href="../reference/data-model.html">Clever Data Model</a></li>
+<li><a href="anyschool.html">AnySchool (Rostering)</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (all read 2026-10-22; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>What is Clever? — https://dev.clever.com/docs/what-is-clever (updated 2026-07-27)</li>
+<li>Getting Started with Clever — https://dev.clever.com/docs/getting-started (updated 2026-07-27)</li>
+<li>Clever Complete Integration Types and Quickstart Guides — https://dev.clever.com/docs/integration-types (updated 2026-07-27)</li>
+<li>Security and Privacy — https://dev.clever.com/docs/security (updated 2026-03-26)</li>
+<li>Setting up Clever Single Sign-On — https://dev.clever.com/docs/setting-up-district-sso (updated 2026-05-27)</li>
+<li>Testing Your SSO Integration — https://dev.clever.com/docs/testing-your-sso-integration (updated 2026-10-05)</li>
+<li>Clever Single Sign-On - Best Practices &amp; Edge Cases — https://dev.clever.com/docs/best-practices-edge-cases (updated 2026-09-14)</li>
+<li>Keeping SSO Secure — https://dev.clever.com/docs/il-security (updated 2026-03-26)</li>
+<li>Clever Single Sign-On Certification Guide — https://dev.clever.com/docs/district-sso-certification-guide (updated 2026-10-12)</li>
+<li>Clever Secure Sync Certification Guide — https://dev.clever.com/docs/secure-sync-certification-guide (updated 2026-10-12)</li>
+<li>Custom Sandbox Districts — https://dev.clever.com/docs/custom-sandbox-districts (updated 2026-10-21)</li>
+<li>Exploring the Clever API — https://dev.clever.com/docs/exploring-the-clever-api (updated 2026-04-02)</li>
+<li>Clever LMS Connect - Overview — https://dev.clever.com/docs/lms-connect-overview (updated 2026-04-02)</li>
+<li>Clever LMS Connect Certification Guide — https://dev.clever.com/docs/lms-connect-certification-guide (updated 2026-09-14)</li>
+<li>Certification Overview — https://dev.clever.com/docs/certification-overview (updated 2026-07-27)</li>
+<li>OAuth Implementation — https://dev.clever.com/docs/oauth-implementation (updated 2026-12-10; read 2026-12-15; the cited links are unchanged)</li>
+<li>Cited only for broken-link checks: Initializing and Syncing Data (<code>/docs/ss-design</code>, updated 2026-10-27), Users (<code>/docs/users</code>, updated 2026-05-22), Clever API Overview (<code>/docs/api-overview</code>, updated 2026-04-02), Testing Your LMS Connect Integration (<code>/docs/testing-your-lms-connect-integration</code>, updated 2026-09-08)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

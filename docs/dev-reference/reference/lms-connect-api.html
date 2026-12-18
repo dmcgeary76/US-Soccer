@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Clever LMS Connect API Reference | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Clever LMS Connect API Reference</h1>
+<p>As of 2026-11-05. All core content comes from the dev.clever.com pages listed under Sources, each read 2026-11-05. Page <code>updatedAt</code> dates are in Sources. The comparison with the OpenAPI spec uses <code>full-v3.yml</code>, read the same day. Docs change; re-check before relying on a detail.</p>
+<p>For what LMS Connect is, authentication, and rate limits, see <a href="../products/lms-connect.html">Clever LMS Connect</a>.</p>
+<h2>Access</h2>
+<p>Each LMS Connect page cited here carries three banners:</p>
+<ul>
+<li>"Clever Complete Agreement Required." The feature is included with a Clever Complete subscription.</li>
+<li>"v3.1 Only." "LMS Connect API endpoints are only available on v3.1 of the Clever API." To get started, contact the Application Success Manager (existing partners) or application-interest@clever.com.</li>
+<li>"This product is only available to existing Secure Sync partners." See <a href="../products/secure-sync.html">Secure Sync</a>.</li>
+</ul>
+<p>The API Reference page points to a Beginner's Guide (https://dev.clever.com/docs/lms-connect-beginners-guide) and a Postman Collection (https://www.postman.com/clever-pe/developer-collections/collection/3kyuivw/lms-connect-v3-1) for testing.</p>
+<h2>LMS-specific fields (API Reference)</h2>
+<p>The page says "All of the fields below can be queried on the /districts/{id} endpoint."</p>
+<ul>
+<li><code>lms_state</code>: shows whether the LMS connection has been activated and whether users have been matched. Matching "is required for grade and assignment writeback." Allowed values: <code>"success"</code>, <code>"matching_in_progress"</code>, <code>"disconnected"</code>, <code>"error"</code>, <code>""</code>.</li>
+<li><code>lms_status</code>: for Users, Sections, and Events, API calls "can now return" an <code>lms_status</code> object with <code>synced_in_lms</code> set to <code>true</code> if that entity has been synced with LMS Connect. The page describes it as useful for troubleshooting, particularly for Sections, whose sync status "can be verified before instead of making multiple assignment calls and then waiting for errors to show up."</li>
+<li><code>last_lms_sync</code>: timestamp of when Clever last received data from the LMS.</li>
+<li><code>lms_matched_percentage</code>: percentage breakdown of matched students, teachers, and sections.</li>
+<li>To use these fields, submit a request through the Help Center (support.clever.com) to have them enabled.</li>
+</ul>
+<h2>Endpoints (API Reference)</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose (page wording)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/districts/&lt;district_id&gt;</code></td>
+<td>District LMS status. "Includes LMS integration information in the District object."</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/sections/&lt;section_id&gt;/assignments</code></td>
+<td>Create Assignment. "Creates a new assignment in the specified section."</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;</code></td>
+<td>Get Assignment. "Returns a specific assignment for a section."</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;</code></td>
+<td>Update Assignment. "Updates an existing assignment in the specified section."</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;</code></td>
+<td>Delete Assignment. On success, "the Clever API will respond with HTTP code 200 and an empty response."</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;/submissions</code></td>
+<td>View Submissions. "Returns the submissions for an assignment."</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;/submissions/&lt;user_id&gt;</code></td>
+<td>Get Submission. "Returns a specific user's submission for an assignment."</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;/submissions/&lt;user_id&gt;</code></td>
+<td>Update Submission. "Updates an existing submission of the specified assignment for a user."</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The page's sample <code>links</code> URI uses the <code>/v3.1/</code> prefix (e.g., <code>/v3.1/sections/{section_id}/assignments/{assignment_id}/submissions</code>).</li>
+<li><strong>Submission IDs.</strong> Warning callout: "The <code>GET /sections/{section_id}/assignments/{assignment_id}/submissions</code> endpoint does not return a submission <code>id</code>. Use <code>user_id</code> to identify a student's submission in <code>GET</code> and <code>PATCH</code> submission requests." See Documentation conflicts.</li>
+<li><strong>Save your assignment IDs.</strong> "There is currently no way for you to call the API for a list of your existing assignment IDs." Save each assignment ID you generate in your own database so you can adjust assignments later. "Failure to do this will result in an inability to access previously created assignments in the API." If this happens, contact integrations@clever.com.</li>
+</ul>
+<h2>Assignment object (API Reference)</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Type</th>
+<th>Description</th>
+<th>Guaranteed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>String (UUID)</td>
+<td>UUID for assignment. Used in API calls.</td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>created</code></td>
+<td>Date</td>
+<td>Resource creation date. ISO 8601, UTC.</td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>last_modified</code></td>
+<td>Date</td>
+<td>Last time resource was updated. ISO 8601, UTC.</td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>String</td>
+<td>The assignment's title.</td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>String</td>
+<td>The assignment description.</td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>String</td>
+<td><code>"draft"</code>, <code>"scheduled"</code>, <code>"open"</code>, <code>"locked"</code></td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>attachments</code></td>
+<td>List of attachments</td>
+<td>Attachments associated with the assignment.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>assignee_mode</code></td>
+<td>String</td>
+<td>Whether all or individual students in a section are associated with the assignment: <code>"all"</code>, <code>"individuals"</code></td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>assignee_ids</code></td>
+<td>List of ObjectIDs</td>
+<td>IDs of users associated with the assignment. Used when <code>assignee_mode</code> is <code>"individuals"</code>.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>due_date</code></td>
+<td>Date</td>
+<td>When new submissions are late. "Due dates can only be set in the future." "null is possible if teacher manually creates assignment."</td>
+<td>Y*</td>
+</tr>
+<tr>
+<td><code>display_date</code></td>
+<td>Date</td>
+<td>When the assignment becomes visible to students.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>start_date</code></td>
+<td>Date</td>
+<td>When submissions begin to be accepted.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>end_date</code></td>
+<td>Date</td>
+<td>When submissions are no longer accepted.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>points_possible</code></td>
+<td>Number</td>
+<td>Number of points possible.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>grading_type</code></td>
+<td>String</td>
+<td>Possible value: <code>"points"</code></td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>submission_types</code></td>
+<td>List of submission types</td>
+<td>Submission types accepted. "If not specified, providers may not accept submissions." Possible values: <code>"link"</code>, <code>"text"</code></td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>max_attempts</code></td>
+<td>Number</td>
+<td>Maximum number of attempts a submission can have.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>term_id</code></td>
+<td>ObjectID</td>
+<td>"Globally unique and stable Clever-generated id for term associated with the assignment."</td>
+<td>N</td>
+</tr>
+</tbody>
+</table>
+<h2>Assignment requests (API Reference)</h2>
+<h3>Create Assignment: <code>POST /sections/&lt;section_id&gt;/assignments</code></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Location</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>section_id</code></td>
+<td>Path</td>
+<td>String (ObjectID)</td>
+<td><strong>Required.</strong></td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>Body</td>
+<td>String</td>
+<td><strong>Required.</strong></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>Body</td>
+<td>String</td>
+<td><strong>Required.</strong></td>
+</tr>
+<tr>
+<td><code>attachments</code></td>
+<td>Body</td>
+<td>List</td>
+<td></td>
+</tr>
+<tr>
+<td><code>due_date</code></td>
+<td>Body</td>
+<td>Date</td>
+<td></td>
+</tr>
+<tr>
+<td><code>assignee_mode</code></td>
+<td>Body</td>
+<td>String</td>
+<td><code>"all"</code>, <code>"individuals"</code>. "\"all\" is recommended for most use cases."</td>
+</tr>
+<tr>
+<td><code>assignee_ids</code></td>
+<td>Body</td>
+<td>Array of ObjectIDs</td>
+<td>"Only required if assignee_mode is \"individuals\"."</td>
+</tr>
+<tr>
+<td><code>points_possible</code></td>
+<td>Body</td>
+<td>Number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>submission_types</code></td>
+<td>Body</td>
+<td>Array of Strings</td>
+<td><code>"link"</code>, <code>"text"</code></td>
+</tr>
+<tr>
+<td><code>max_attempts</code></td>
+<td>Body</td>
+<td>Number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>term_id</code></td>
+<td>Body</td>
+<td>String (ObjectID)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Sample request body (shortened): <code>{"title": "Example title", "description": "Example description", "due_date": "2028-02-29T23:48:24.000Z", "assignee_mode": "all", "points_possible": 100, "submission_types": ["link"], "attachments": [{"type": "link", "url": "…", "title": "…", "description": "…"}]}</code>. The sample response returns the assignment with <code>id</code>, <code>state: "open"</code>, <code>grading_type: "points"</code>, and <code>max_attempts: 1</code>.</p>
+<h3>Get Assignment: <code>GET /sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;</code></h3>
+<ul>
+<li>Required: <code>section_id</code> (path, String ObjectID), <code>assignment_id</code> (path, String UUID). No request body.</li>
+</ul>
+<h3>Update Assignment: <code>PATCH /sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;</code></h3>
+<ul>
+<li>Required: <code>section_id</code> (path), <code>assignment_id</code> (path).</li>
+<li>Body: "Include one or more of: title, description, attachments, due_date, assignee_ids, points_possible, submission_types, max_attempts, term_id."</li>
+<li>Sample body: <code>{"title": "Second Title", "due_date": "2032-02-29T23:48:24.000Z", "points_possible": 50}</code>.</li>
+</ul>
+<h3>Delete Assignment: <code>DELETE /sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;</code></h3>
+<ul>
+<li>Required: <code>section_id</code> (path), <code>assignment_id</code> (path). No request body. Success returns HTTP 200 with an empty response.</li>
+</ul>
+<h2>Attachment object fields (API Reference)</h2>
+<p>"Use <code>attachments[].type</code> to specify the attachment type. Clever LMS Connect does not use an <code>attachment_type</code> field."</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>attachments[].type</code></td>
+<td>String</td>
+<td>"Supported normalized values are <code>link</code> and <code>text</code>. Do not send LMS-native values such as <code>online_text_entry</code> or <code>online_upload</code>."</td>
+</tr>
+<tr>
+<td><code>attachments[].url</code></td>
+<td>String</td>
+<td>URL for <code>link</code> attachments.</td>
+</tr>
+<tr>
+<td><code>attachments[].text</code></td>
+<td>String</td>
+<td>Text content for <code>text</code> attachments. "For Schoology writes, <code>type: \"text\"</code> attachments must include <code>text</code> and must not include <code>url</code>."</td>
+</tr>
+<tr>
+<td><code>attachments[].title</code></td>
+<td>String</td>
+<td>Attachment title.</td>
+</tr>
+<tr>
+<td><code>attachments[].description</code></td>
+<td>String</td>
+<td>Attachment description, "when supported."</td>
+</tr>
+</tbody>
+</table>
+<p><code>submission_types</code> is separate from <code>attachments[].type</code>: it specifies which submission methods an assignment accepts. "The documented <code>submission_types</code> values are <code>link</code> and <code>text</code>."</p>
+<h2>Submission object (API Reference)</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Type</th>
+<th>Description</th>
+<th>Guaranteed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>String (UUID)</td>
+<td>UUID for submission. Used in API calls.</td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>created</code></td>
+<td>Date</td>
+<td>ISO 8601, UTC.</td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>last_modified</code></td>
+<td>Date</td>
+<td>ISO 8601, UTC.</td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>String</td>
+<td><code>"created"</code>, <code>"submitted"</code>, <code>"returned"</code>, <code>"reclaimed"</code></td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td>List of submission flags</td>
+<td><code>"missing"</code>, <code>"late"</code>, <code>"excluded"</code>. List can be empty.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>attachments</code></td>
+<td>Attachment Object</td>
+<td>Latest submission attempt the assignee has made.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>grade_comment</code></td>
+<td>String</td>
+<td>Optional comment, provided by the grader.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>grade_points</code></td>
+<td>Number</td>
+<td>Grade in numerical representation, if applicable.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>grade</code></td>
+<td>String</td>
+<td>Grade in string representation, if applicable.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>extra_attempts</code></td>
+<td>String</td>
+<td>Extra attempts beyond the assignment's <code>max_attempts</code>.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>override_due_date</code></td>
+<td>Date</td>
+<td>When the submission is due for this assignee. Overrides the assignment <code>due_date</code>.</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>assignment_id</code></td>
+<td>UUID</td>
+<td>UUID for assignment.</td>
+<td>Y</td>
+</tr>
+<tr>
+<td><code>grader_id</code></td>
+<td>ObjectID</td>
+<td>"Globally unique and stable id for user assigned as grader for the submission."</td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>user_id</code></td>
+<td>ObjectID</td>
+<td>"Globally unique and stable id for user assigned to the submission."</td>
+<td>Y</td>
+</tr>
+</tbody>
+</table>
+<h2>Submission requests (API Reference)</h2>
+<h3>View Submissions: <code>GET /sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;/submissions</code></h3>
+<ul>
+<li>Required: <code>section_id</code> (path, String ObjectID), <code>assignment_id</code> (path, String UUID).</li>
+<li>Optional query pagination parameters: <code>limit</code> (Number), <code>starting_after</code> (String), <code>ending_before</code> (String).</li>
+<li>The sample response lists objects with <code>created</code>, <code>id</code>, <code>state</code>, and <code>user_id</code>, plus a <code>links</code> array with <code>rel: "self"</code>.</li>
+</ul>
+<h3>Get Submission: <code>GET /sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;/submissions/&lt;user_id&gt;</code></h3>
+<ul>
+<li>Required: <code>section_id</code> (path), <code>assignment_id</code> (path, UUID), <code>user_id</code> (path, String ObjectID).</li>
+</ul>
+<h3>Update Submission: <code>PATCH /sections/&lt;section_id&gt;/assignments/&lt;assignment_id&gt;/submissions/&lt;user_id&gt;</code></h3>
+<ul>
+<li>Required: <code>section_id</code>, <code>assignment_id</code>, <code>user_id</code> (all path).</li>
+<li>Body: "Include one or more of: attachments, grader_id, flags, grade_comment, grade_points, grade, extra_attempts, override_due_date, state."</li>
+<li><code>flags</code> (Array of Strings): <code>"missing"</code>, <code>"late"</code>, <code>"excluded"</code>.</li>
+<li>Sample body: <code>{"state": "submitted", "grade_comment": "test", "grade_points": 80, "grade": "B"}</code>.</li>
+</ul>
+<h2>LMS-specific request differences (API Reference)</h2>
+<p>The API Reference lists "Unsupported fields" and "LMS-specific data quirks" per endpoint. Endpoints not listed below show "(None)" for both: District LMS status, Delete Assignment. Get Assignment shows no unsupported fields.</p>
+<h3>Create Assignment</h3>
+<ul>
+<li><strong>Canvas.</strong> Unsupported: <code>start_date</code> ("Use <code>display_date</code> instead"), <code>term_id</code>. <code>state</code> is ignored if provided; the default state on creation is <code>open</code>. Missing <code>submission_types</code>: "the Canvas UI may show \"nothing\" or appear blank when submitting." Missing <code>max_attempts</code>: "Defaults to <code>-1</code>. Ensure it is set to a positive integer."</li>
+<li><strong>Google Classroom.</strong> <code>due_date</code> not required: "A teacher may remove it."</li>
+<li><strong>Schoology.</strong> Unsupported: <code>start_date</code> ("Will return a <code>FIELD_IGNORED</code> error"). <code>term_id</code> required: "The Clever-generated term ID is <strong>required</strong>." Attachment types: "Only <code>text</code> attachment types are supported for writes (<code>link</code> is only supported for reads)." <code>type: "text"</code> attachments must include a <code>text</code> field; do not send <code>url</code>. Example: <code>{"type":"text","text":"https://clever.com/attachment","title":"Test - 1"}</code>.</li>
+</ul>
+<h3>Get Assignment</h3>
+<ul>
+<li><strong>Canvas.</strong> "The <code>state</code> value is automatically updated by the API based on teacher actions in the UI (e.g., if a teacher un-publishes an assignment, the state automatically updates to <code>draft</code>)."</li>
+</ul>
+<h3>Update Assignment</h3>
+<ul>
+<li><strong>Canvas.</strong> Unsupported: <code>start_date</code> (use <code>display_date</code>), <code>term_id</code>. "Canvas does not support updating the state field via the API."</li>
+<li><strong>Google Classroom.</strong> Cannot update attachments: "Field is ignored if included." <code>due_date</code> not required: a teacher may remove it.</li>
+<li><strong>Schoology.</strong> Unsupported: <code>start_date</code>. Attachment types: same <code>text</code>-only write rule and example as Create Assignment.</li>
+</ul>
+<h3>View Submissions and Get Submission</h3>
+<ul>
+<li><strong>Schoology.</strong> "Requires LTI SSO set up by the district and a successful LTI session by the end user."</li>
+</ul>
+<h3>Update Submission</h3>
+<ul>
+<li><strong>Canvas.</strong> Unsupported: <code>grade</code> (use <code>grade_points</code> instead), <code>state</code>, <code>override_due_date</code>, and <code>grader_id</code> (unless used for grade comments).</li>
+<li><code>state</code> cannot be updated. It auto-updates to <code>submitted</code> if an attachment is included. <code>returned</code> and <code>reclaimed</code> are not supported.</li>
+<li>Submissions cannot be updated if the assignment state is <code>draft</code> (returns an <code>UNSUPPORTED_OPERATION</code> error).</li>
+<li>Canvas ignores empty string values for <code>grade_comment</code>.</li>
+<li>Adding grade comments: "Must include <code>grade</code>, <code>grade_comment</code>, and <code>grader_id</code>. If <code>grader_id</code> is missing, it defaults to \"Monica Simo\"."</li>
+<li><strong>Google Classroom.</strong> "Requires GCRI integration." To update <code>state</code> from <code>created</code>, a <code>state</code> value must be passed explicitly; <code>state</code> auto-updates to <code>submitted</code> if an attachment array is included. <code>due_date</code> not required: a teacher may remove it.</li>
+<li><strong>Schoology.</strong> Requires LTI SSO set up by the district and a successful LTI session. Unsupported: <code>state</code>, <code>grader_id</code>, <code>grade</code>, <code>flags</code>, <code>extra_attempts</code>, <code>override_due_date</code>.</li>
+<li><code>state</code> cannot be updated. It auto-updates to <code>submitted</code> with an attachment, or <code>returned</code> if <code>grade_points</code> are included. <code>reclaimed</code> is not supported.</li>
+<li><code>grade</code> "Defaults to the <code>grade_points</code> value rather than using any string value provided."</li>
+<li>Grading category: "Submissions return 200 OK but <strong>fail to appear in Schoology</strong> if the assignment does not have a <code>grading_category</code> manually set by the teacher in the UI."</li>
+<li>Attachment types: <code>text</code> only for writes (<code>link</code> for reads); <code>text</code> attachments must include <code>text</code> and must not include <code>url</code>. Example body: <code>{"state":"submitted","attachments":[{"type":"text","text":"https://clever.com/attachment","title":"Test - 1"}]}</code>.</li>
+</ul>
+<h2>API errors (API Errors page)</h2>
+<p>The page "lists specific Grade Passback API Error messages and what actions trigger the error." Error strings are reproduced character for character. In the source table the code formatting on several rows ends one character early (before the final <code>}</code>, or before the final <code>e</code> on the invalid-character row); the full strings are shown here.</p>
+<table>
+<thead>
+<tr>
+<th>Action (page wording)</th>
+<th>HTTP code</th>
+<th>Clever API error response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Did not include required fields when creating an assignment</td>
+<td>400</td>
+<td><code>{"message":"missing required field(s): title, description, due_date"}</code></td>
+</tr>
+<tr>
+<td>Did not include request body when creating an assignment</td>
+<td>400</td>
+<td><code>{"message":"request body is required, but was empty"}</code></td>
+</tr>
+<tr>
+<td>Due_date value provided references a date in the past</td>
+<td>400</td>
+<td><code>{"message":"due_date must be in the future"}</code></td>
+</tr>
+<tr>
+<td>Invalid character provided in request body</td>
+<td>400</td>
+<td><code>Invalid character ' ' in string escape code</code></td>
+</tr>
+<tr>
+<td>Did not include a value for submission_types</td>
+<td>400</td>
+<td><code>{"message":"validation failure list:\\nsubmission_types.0 in body should be one of [link file text discussion]"}</code></td>
+</tr>
+<tr>
+<td>Did not include a value for a field in the request body, but a comma is present in JSON formatting (e.g., <code>{"assignee_mode": ,}</code>)</td>
+<td>400</td>
+<td><code>{"message":"invalid character ',' looking for beginning of value"}</code></td>
+</tr>
+<tr>
+<td>Invalid JSON formatting</td>
+<td>400</td>
+<td><code>{"message":"invalid character ':' after object key:value pair"}</code></td>
+</tr>
+<tr>
+<td>GET call to /sections/{id}/assignments/{id} with a misconfigured/invalid assignment ID</td>
+<td>400</td>
+<td><code>{"message":"INVALID_ID"}</code></td>
+</tr>
+<tr>
+<td>Updating a submission with an invalid teacher Clever ID value for grader_id</td>
+<td>400</td>
+<td><code>{"message":"NOT_FOUND: Person with id clever:{{lms_canvas_demo_teacher_id}} not found for this integration."}</code></td>
+</tr>
+<tr>
+<td>Attempting to update an assignment due date to a date in the past</td>
+<td>400</td>
+<td><code>{"message":"parsing time \"YYYY-MM-DD\": day out of range"}</code></td>
+</tr>
+<tr>
+<td>POST create assignment without required fields (see LMS Connect API Reference page for details on required fields</td>
+<td>400</td>
+<td><code>{"message":"MISSING_REQUIRED_FIELD"}</code></td>
+</tr>
+<tr>
+<td>Attempting to create an assignment with no assignee_mod</td>
+<td>400</td>
+<td><code>{"message":"“no valid users found in [LMS]”}</code></td>
+</tr>
+<tr>
+<td>Did not include District-app token in API call</td>
+<td>401</td>
+<td><code>{"message": "No authorization provided"}</code></td>
+</tr>
+<tr>
+<td>Incorrect/invalid token provided in request</td>
+<td>403</td>
+<td><code>{"message": "Could not authorize token"}</code></td>
+</tr>
+<tr>
+<td>GET call after assignment has been deleted (in LMS UI or via DEL call)</td>
+<td>404</td>
+<td><code>{"message":"Assignment does not exist"}</code></td>
+</tr>
+<tr>
+<td>Querying or updating submissions for a user not currently enrolled in section or assigned to the assignment</td>
+<td>404</td>
+<td><code>{"message":"User not found"}</code></td>
+</tr>
+<tr>
+<td>Using an unsupported HTTP method in API query</td>
+<td>405 (method not allowed)</td>
+<td>Empty message</td>
+</tr>
+</tbody>
+</table>
+<h3>Errors named on other pages (not in the API Errors table)</h3>
+<ul>
+<li><code>FIELD_IGNORED</code>: Schoology, <code>start_date</code> on Create Assignment (API Reference).</li>
+<li><code>UNSUPPORTED_OPERATION</code>: Canvas, updating a submission on a <code>draft</code> assignment (API Reference). LMS Provider Differences gives the message: <code>Canvas does not allow updating submissions on unpublished (draft) assignments.</code></li>
+<li><code>Error Code: 500 {"message":"Error updating submission"}</code>: Schoology, updating a submission for a student who has not gone through the LTI flow at least once (Submitting Schoology Submissions).</li>
+<li><code>{"message":"Schoology does not support submission type of link"}</code>: Schoology, submission <code>attachments</code> including the Link type (Submitting Schoology Submissions).</li>
+</ul>
+<h2>LMS provider differences (LMS Provider Differences page)</h2>
+<p>The page says LMS Connect "provides a consistent integration framework across LMSs, but Canvas, Google Classroom, and Schoology do not support every assignment or submission field in the same way," and says to review the differences "before building request validation, handling writeback errors, or troubleshooting district-specific behavior." Google Classroom: "<em>Requires districts to have the GCRI integration with Clever.</em>"</p>
+<p>In the tables below, "Not stated" means the page does not address that behavior for that LMS.</p>
+<h3>Assignments</h3>
+<table>
+<thead>
+<tr>
+<th>Behavior</th>
+<th>Canvas</th>
+<th>Google Classroom</th>
+<th>Schoology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unsupported fields</td>
+<td><code>start_date</code>, <code>term_id</code>. "In Canvas, <code>start_date</code> is set to the same value as <code>display_date</code>. Use <code>display_date</code> instead."</td>
+<td><code>start_date</code>, <code>end_date</code>, <code>grading_scale</code>, <code>submission_types</code>, <code>term_id</code>, <code>max_attempts</code>, <code>category_id</code></td>
+<td><code>start_date</code>, <code>display_date</code>, <code>end_date</code>, <code>max_attempts</code>. "<code>max_attempts</code> is omitted because Schoology allows multiple revisions for an assignment."</td>
+</tr>
+<tr>
+<td><code>term_id</code></td>
+<td>Unsupported</td>
+<td>Unsupported</td>
+<td>Required. Refers to the Clever-generated term ID; can be included when creating or updating.</td>
+</tr>
+<tr>
+<td>Returned <code>state</code></td>
+<td>Derived from Canvas publishing and date state: <code>draft</code> = not published; <code>scheduled</code> = published with a future <code>display_date</code>; <code>locked</code> = published with an <code>end_date</code> in the past; <code>open</code> = published and not scheduled or locked.</td>
+<td><code>open</code> by default "to match existing Clever behavior." No <code>locked</code> state. Returns <code>open</code> if published; <code>scheduled</code> if it has a future <code>display_date</code> and is drafted; otherwise <code>draft</code>.</td>
+<td><code>open</code> if published in Schoology; otherwise <code>draft</code>.</td>
+</tr>
+<tr>
+<td>Updating <code>state</code></td>
+<td>Not stated</td>
+<td>Can only be updated to <code>open</code> after creation. Google Classroom "may return an error" if the assignment has no <code>display_date</code>. Updating to <code>open</code> "may" remove an existing <code>display_date</code>.</td>
+<td>Only <code>open</code> and <code>draft</code> are supported. Setting <code>scheduled</code> or <code>locked</code> sets the assignment to <code>draft</code>.</td>
+</tr>
+<tr>
+<td><code>display_date</code></td>
+<td>See <code>start_date</code> and returned <code>state</code></td>
+<td>If set, <code>state</code> must be <code>scheduled</code>; if <code>state</code> is <code>scheduled</code>, <code>display_date</code> must be set. Must be earlier than <code>due_date</code>. Can only be added during creation, not added or modified on update.</td>
+<td>Unsupported</td>
+</tr>
+<tr>
+<td><code>due_date</code></td>
+<td>Not stated</td>
+<td>Not required; a teacher may remove the due date.</td>
+<td>No timezone in Schoology; Clever defaults Schoology due dates to Pacific Time.</td>
+</tr>
+<tr>
+<td><code>grading_type</code></td>
+<td>Canvas supports <code>points</code>, <code>percent</code>, <code>pass_fail</code>, <code>letter_grade</code>. Submission grading depends on it (see Canvas grading rules).</td>
+<td><code>points</code> by default; "only supports <code>points</code> grading through this integration."</td>
+<td>Only <code>points</code> is supported for writes. "Other grading types should not be sent for Schoology assignment writes."</td>
+</tr>
+<tr>
+<td><code>grading_scale</code></td>
+<td>Not stated</td>
+<td>Unsupported</td>
+<td>Read-only. "Depending on the Schoology configuration, this field may not be available for writes."</td>
+</tr>
+<tr>
+<td><code>submission_types</code></td>
+<td>If "Submitting" in the Canvas UI shows "nothing" or is blank, the page says the <code>submission_types</code> field "was likely left blank" when the assignment was created (API Reference: "may show 'nothing'"). Confirm with <code>GET /v3.1/sections/{id}/assignments/{id}</code>; fix with <code>PATCH</code> updating <code>submission_types</code>.</td>
+<td>Unsupported</td>
+<td>"Schoology may return <code>submission_types</code> as <code>['link', 'file']</code> regardless of assignment input."</td>
+</tr>
+<tr>
+<td>Attachments on create and update</td>
+<td>Not stated</td>
+<td>Can be added on create, not on update. "Only <code>link</code> attachments are allowed through the API for creates." Returned attachments may be <code>link</code> or <code>file</code>.</td>
+<td>Sent inline in the <code>attachments</code> array on create and update; no separate attachments endpoint. <code>link</code>, <code>file</code>, and <code>text</code> handling below.</td>
+</tr>
+<tr>
+<td>Attachment fields and limits</td>
+<td>Not stated</td>
+<td><code>url</code> is required. Unsupported: <code>file_external_id</code>, <code>size</code>. Read-only or ignored: <code>title</code>, <code>thumbnail_url</code>. Maximum 20 attachments per assignment.</td>
+<td>512 MB per-file cap and a protective cap of 20 file attachments per assignment (details below).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Canvas assignment overrides.</strong></p>
+<ul>
+<li>Canvas can have section overrides and individual student overrides. If individual overrides exist, Clever returns <code>assignee_mode</code> as <code>individuals</code> with the IDs from student overrides.</li>
+<li>If an assignment has only section overrides and an update changes <code>assignee_mode</code> to <code>individuals</code>, the matching section override is deleted. If both section and individual overrides exist, the section override is not deleted.</li>
+<li>Individual overrides created directly in Canvas can have different dates. If they do, assignment date fields returned by Clever "may differ from values previously set through the API."</li>
+</ul>
+<p><strong>Schoology assignment attachments.</strong></p>
+<ul>
+<li><code>link</code>: supported for creates and updates. With no <code>title</code>, Schoology defaults the title to the URL.</li>
+<li><code>file</code>: supported for creates and updates. Schoology does not support URL-based file upload, so Clever downloads the file from the provided public <code>http://</code> or <code>https://</code> URL, uploads it to Schoology, and references the returned Schoology file ID.</li>
+<li>File types: Schoology enforces its own allowlist, "such as CSV, DOC/DOCX, PDF, PNG, JPG, MP4, MOV, TXT, and XLSX." Clever does not pre-validate file extensions; Schoology rejects unsupported types during upload, and they surface as upload errors.</li>
+<li><code>text</code>: Schoology has no native text assignment attachment type. Clever folds <code>text</code> content into the assignment description and re-surfaces it as a <code>text</code> attachment on read.</li>
+<li>Reading: Schoology returns assignment attachments only when <code>with_attachments=1</code> is included. Clever requests attachments when reading assignments so create and update responses reflect what was written.</li>
+<li>Updating and deleting: "Treat the <code>attachments</code> array on update as the full desired attachment set." Updating with attachments replaces them. Updating without attachments, or with an empty list, deletes existing attachments. To preserve attachments, resend the full set on each update.</li>
+<li>Limits: Schoology allows files up to 512 MB. Clever applies a 512 MB per-file cap and a protective cap of 20 file attachments per assignment. File URLs are fetched server-side, so downloads must use public <code>http://</code> or <code>https://</code> URLs. Internal and metadata IPs are blocked.</li>
+</ul>
+<h3>Submissions</h3>
+<table>
+<thead>
+<tr>
+<th>Behavior</th>
+<th>Canvas</th>
+<th>Google Classroom</th>
+<th>Schoology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prerequisites</td>
+<td>Updating submissions on unpublished (<code>draft</code>) assignments is not supported; returns <code>UNSUPPORTED_OPERATION</code> with <code>Canvas does not allow updating submissions on unpublished (draft) assignments.</code> The teacher must publish the assignment in Canvas first.</td>
+<td>Assignments must be <code>open</code> before submissions can be listed; if <code>scheduled</code> or <code>draft</code>, requests to get submissions "can return an error." Updating a not-yet-submitted submission "can return an error"; the teacher must accept the provisioned class in Google Classroom before that section's submissions can be updated by students.</td>
+<td>"Requires LTI SSO set up by the district and a successful LTI session by the end user." See Schoology submissions below.</td>
+</tr>
+<tr>
+<td>Unsupported fields</td>
+<td>Direct updates to <code>state</code>, <code>override_due_date</code>, <code>last_modified</code>; <code>grader_id</code> except when used with <code>grade_comment</code> (ignored without it).</td>
+<td><code>extra_attempts</code>, <code>grade</code>, <code>grade_comment</code>, <code>grader_id</code>, <code>override_due_date</code></td>
+<td><code>grader_id</code>, <code>grade</code>, <code>extra_attempts</code>, <code>override_due_date</code>. "<code>state</code> has limited support. <code>flags</code> supports only the <code>late</code> value."</td>
+</tr>
+<tr>
+<td>Updating <code>state</code></td>
+<td>Not directly supported. Auto-updates to <code>submitted</code> when an attachment is included. <code>returned</code> and <code>reclaimed</code> are not supported through this flow.</td>
+<td>Supported with limited transitions. Cannot be set to <code>reclaimed</code> or <code>returned</code> unless currently <code>submitted</code>. Can be set to <code>returned</code> without a grade. Once <code>reclaimed</code>, <code>returned</code>, or <code>submitted</code>, cannot go back to <code>created</code>.</td>
+<td>Setting <code>created</code> is supported only if not yet submitted (sets it to draft in Schoology). If already submitted, defaults to <code>submitted</code>. A Schoology draft shows as <code>created</code> until submitted. <code>reclaimed</code> is not supported. A draft (<code>created</code>) submission that already has attachments cannot be changed to <code>submitted</code> through the API; the user must manually submit or delete it in Schoology.</td>
+</tr>
+<tr>
+<td><code>state</code> in request body</td>
+<td>Include <code>state</code> "when you need the submission to work correctly in SpeedGrader." Canvas still determines the final state; including it "does not enable arbitrary state transitions, but it is required for the SpeedGrader submission workflow."</td>
+<td>Not stated</td>
+<td>Not stated</td>
+</tr>
+<tr>
+<td>Flags</td>
+<td>One flag supported. If several are sent, Clever updates the first supported flag in priority order <code>excused</code>, <code>missing</code>, <code>late</code>.</td>
+<td>Only <code>late</code>; other values are ignored.</td>
+<td><code>late</code> is supported; other values are not supported.</td>
+</tr>
+<tr>
+<td><code>grade</code> and <code>grade_points</code></td>
+<td>Canvas supports <code>grade</code>, but <code>grade</code> and <code>grade_points</code> "should not be updated at the same time. Updating one can change the other." Behavior depends on <code>grading_type</code>.</td>
+<td><code>grade</code> unsupported</td>
+<td><code>grade</code> defaults to the <code>grade_points</code> value. Example: a request with <code>"grade": "B"</code> and <code>"grade_points": "85"</code> returns <code>grade</code> as <code>85</code> on a later <code>GET</code>.</td>
+</tr>
+<tr>
+<td>Empty <code>grade_comment</code></td>
+<td>If a value was previously provided and a later <code>PATCH</code> sends an empty string, Canvas ignores it.</td>
+<td>The page states testing showed Google Classroom ignores <code>grade_comment</code>.</td>
+<td>The page states testing showed Schoology updated <code>grade_comment</code> to an empty string.</td>
+</tr>
+<tr>
+<td>Returned <code>grade_comment</code></td>
+<td>With multiple comments, Clever returns the latest comment by the submission grader when available; otherwise the latest comment.</td>
+<td>Not stated</td>
+<td>Not stated</td>
+</tr>
+<tr>
+<td>Adding grade comments</td>
+<td>Include <code>grade</code>, <code>grade_comment</code>, and <code>grader_id</code>. "Always include <code>grader_id</code> when adding grade comments." A blank <code>grade_comment</code> is ignored.</td>
+<td>Not stated</td>
+<td>Not stated</td>
+</tr>
+<tr>
+<td>Attachments</td>
+<td>One attachment per submission. Only <code>link</code> and <code>text</code> are supported. <code>link</code> must include <code>url</code> using <code>http://</code> or <code>https://</code>; <code>text</code> must include <code>text</code>. <code>description</code> is ignored.</td>
+<td>Can be added on submission updates. Cannot be removed, modified, or deleted after they are added.</td>
+<td>Only <code>text</code> for writes; <code>link</code> for reads. <code>text</code> attachments must include <code>text</code>; do not send <code>url</code>. Example: <code>{"state":"submitted","attachments":[{"type":"text","text":"https://clever.com/attachment","title":"Test - 1"}]}</code>. Schoology "may convert text submission attachments to a file internally."</td>
+</tr>
+<tr>
+<td><code>created</code> and <code>last_modified</code></td>
+<td>Not stated</td>
+<td>May not be returned until the student accesses the assignment; submissions never accessed "may not have a creation or update time."</td>
+<td>Not stated</td>
+</tr>
+<tr>
+<td>Unmatched users</td>
+<td>Not stated</td>
+<td>Submissions for a Google user ID not matched to a Clever user omit <code>user_id</code>.</td>
+<td>Not stated</td>
+</tr>
+<tr>
+<td>Grading category</td>
+<td>Not stated</td>
+<td>Not stated</td>
+<td>The update may return <code>200 OK</code> but the submission does not show up in Schoology. The teacher must manually assign <strong>Category</strong> (<code>grading_category</code>) at <strong>Schoology &gt; Course &gt; Assignment &gt; gear icon &gt; Edit &gt; Category</strong>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Canvas <code>max_attempts</code> (listed under Canvas submissions).</strong> A missing "Max Attempts" value in Canvas means <code>max_attempts</code> was set to <code>-1</code> at creation (confirm with <code>GET /v3.1/sections/{id}/assignments/{id}</code>). If <code>max_attempts</code> is not included at creation, it defaults to <code>-1</code>. Update it to a positive integer.</p>
+<p><strong>Canvas grading rules by <code>grading_type</code>.</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>grading_type</code></th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>points</code></td>
+<td>Use <code>grade_points</code>; it is required.</td>
+</tr>
+<tr>
+<td><code>percent</code></td>
+<td><code>grade</code> must be a percentage, such as <code>10%</code> or <code>1.0%</code>. Updating <code>grade_points</code> changes <code>grade</code> to the equivalent percentage (e.g., 80-point assignment, <code>grade_points</code> <code>40</code> → <code>grade</code> <code>50%</code>).</td>
+</tr>
+<tr>
+<td><code>pass_fail</code></td>
+<td><code>grade_points</code> can only be <code>0</code> or <code>100</code>. <code>grade</code> can only be <code>pass</code>, <code>fail</code>, <code>complete</code>, or <code>incomplete</code>.</td>
+</tr>
+<tr>
+<td><code>letter_grade</code></td>
+<td>The Canvas course must have a grading scheme enabled. <code>grade</code> must be a value in that scheme. Updating <code>grade_points</code> sets <code>grade</code> to the equivalent scheme value.</td>
+</tr>
+</tbody>
+</table>
+<h2>Schoology submissions (Submitting Schoology Submissions)</h2>
+<ul>
+<li>"Schoology requires students to submit their own work," which adds a requirement for submissions made through LMS Connect.</li>
+<li>Students need to have launched the app's LTI link in Schoology "<strong><em>at least once</em></strong> since the District-App Connection has been Clever LMS Connect enabled." Updating a submission for a student who has not gone through the LTI flow at least once returns <code>Error Code: 500 {"message":"Error updating submission"}</code>.</li>
+<li>The rest of the update process "is largely the same as the other supported LMS's."</li>
+<li>In the <code>attachments</code> array, Schoology only supports the <strong>File</strong> and <strong>Text</strong> types. Including <strong>Link</strong> returns <code>{"message":"Schoology does not support submission type of link"}</code>.</li>
+<li>To submit links, use the <strong>Text</strong> type instead; "HTML is also supported."</li>
+<li>Example <code>PATCH</code> body: <code>{"attachments": [{"type": "text", "text": "https://clever.com"}]}</code>.</li>
+</ul>
+<h2>Documentation conflicts (as of 2026-11-05)</h2>
+<p>Each item states what each source says.</p>
+<h3>Between dev docs pages</h3>
+<ul>
+<li><strong>Required fields for Create Assignment.</strong> API Reference marks <code>title</code> and <code>description</code> (body) as required and <code>due_date</code> as not required. API Errors gives <code>missing required field(s): title, description, due_date</code> for missing required fields, and lists a separate response, <code>MISSING_REQUIRED_FIELD</code>, for "POST create assignment without required fields." LMS Provider Differences and API Reference say <code>due_date</code> is not required in Google Classroom.</li>
+<li><strong><code>submission_types</code> values.</strong> API Reference: <code>link</code> and <code>text</code> ("The documented <code>submission_types</code> values"). The API Errors validation message lists <code>[link file text discussion]</code>. LMS Provider Differences says Schoology may return <code>['link', 'file']</code>.</li>
+<li><strong>Attachment <code>type</code> values.</strong> API Reference: supported normalized values are <code>link</code> and <code>text</code>. LMS Provider Differences: Schoology supports <code>file</code> assignment attachments for creates and updates, and Google Classroom returned attachments may be <code>file</code>.</li>
+<li><strong>Schoology assignment attachment writes.</strong> API Reference (Create and Update Assignment): "Only <code>text</code> attachment types are supported for writes (<code>link</code> is only supported for reads)." LMS Provider Differences: <code>link</code> and <code>file</code> assignment attachments are supported for creates and updates, and <code>text</code> is folded into the description.</li>
+<li><strong>Schoology submission attachment types.</strong> Submitting Schoology Submissions: Schoology only supports the <strong>File</strong> and <strong>Text</strong> types. API Reference and LMS Provider Differences: only <code>text</code> is supported for submission writes.</li>
+<li><strong>Schoology submission <code>state</code>.</strong> API Reference lists <code>state</code> as unsupported for Schoology and says it "cannot be updated" (auto-updates to <code>submitted</code> or <code>returned</code>). LMS Provider Differences says setting <code>state</code> to <code>created</code> is supported if the submission has not yet been submitted, and describes <code>state</code> as having "limited support."</li>
+<li><strong>Schoology submission <code>flags</code>.</strong> API Reference lists <code>flags</code> as unsupported for Schoology. LMS Provider Differences says the <code>late</code> flag is supported.</li>
+<li><strong>Schoology assignment unsupported fields.</strong> API Reference lists only <code>start_date</code> (Create and Update). LMS Provider Differences lists <code>start_date</code>, <code>display_date</code>, <code>end_date</code>, <code>max_attempts</code>.</li>
+<li><strong>Canvas <code>grade</code>.</strong> API Reference lists <code>grade</code> as unsupported for Canvas ("use <code>grade_points</code> instead"). LMS Provider Differences says "Canvas supports <code>grade</code>" and gives format rules per <code>grading_type</code>.</li>
+<li><strong>Canvas submission <code>state</code> in requests.</strong> API Reference lists <code>state</code> as unsupported for Canvas. LMS Provider Differences says to include <code>state</code> in Canvas submission request bodies for the SpeedGrader workflow ("it is required").</li>
+<li><strong><code>grading_type</code> values.</strong> API Reference: possible value <code>"points"</code>. LMS Provider Differences: Canvas supports <code>points</code>, <code>percent</code>, <code>pass_fail</code>, <code>letter_grade</code>.</li>
+<li><strong>Flag values.</strong> API Reference: <code>missing</code>, <code>late</code>, <code>excluded</code>. LMS Provider Differences (Canvas priority order): <code>excused</code>, <code>missing</code>, <code>late</code>.</li>
+<li><strong>Submission <code>id</code>.</strong> API Reference's callout says <code>GET …/submissions</code> does not return a submission <code>id</code>. The same page's Submission schema marks <code>id</code> as guaranteed, and its sample responses for View Submissions, Get Submission, and Update Submission include <code>id</code>.</li>
+<li><strong>Pagination.</strong> API Reference lists <code>ending_before</code> as an optional pagination parameter for View Submissions. Core Concepts says grade passback requests that return more than one page give a "next" link "but there will not be a 'previous' link," and "this relative link is only valid for two hours after the original request is made."</li>
+<li><strong>Submission states in certification.</strong> <a href="../products/app-partner-onboarding.html#lms-connect">App Partner Onboarding</a> records from the LMS Connect Certification Guide that submission updates span <code>created</code>, <code>submitted</code>, <code>returned</code>, <code>reclaimed</code>. API Reference and LMS Provider Differences say <code>reclaimed</code> is not supported in Canvas or Schoology, and <code>returned</code> is not supported in Canvas.</li>
+<li><strong>Legacy link.</strong> <code>/docs/district-getting-started</code> was recorded as 404 on 2026-11-05. As of 2026-12-15 its <code>.md</code> version returns an error and the HTML URL loads an older page. It is the link behind the Secure Sync link in the "only available to existing Secure Sync partners" banner on API Reference, API Errors, LMS Provider Differences, Submitting Schoology Submissions, and Core Concepts.</li>
+</ul>
+<h3>Docs vs. OpenAPI spec (<code>full-v3.yml</code>)</h3>
+<p><code>full-v3.yml</code> declares version <code>3.1.0</code>, host <code>api.clever.com</code>, and <code>basePath: /v3.1</code>.</p>
+<ul>
+<li><strong>Paths and methods match.</strong> The spec has the same seven assignment and submission operations as the docs: <code>POST /sections/{section_id}/assignments</code>; <code>GET</code>, <code>PATCH</code>, <code>DELETE /sections/{section_id}/assignments/{assignment_id}</code>; <code>GET …/submissions</code>; <code>GET</code>, <code>PATCH …/submissions/{user_id}</code>. The spec has no <code>GET</code> on <code>/sections/{section_id}/assignments</code>.</li>
+<li><strong>Pagination parameters.</strong> Docs (View Submissions): <code>limit</code>, <code>starting_after</code>, <code>ending_before</code>. Spec: <code>cursor</code> (string) and <code>limit</code> (integer, minimum 1, maximum 100). The spec's <code>SubmissionsLink.rel</code> enum is <code>next</code> only; the docs' sample response shows <code>rel: "self"</code>.</li>
+<li><strong>Required body fields.</strong> Docs mark <code>title</code> and <code>description</code> required on create. The spec marks the request body as required but marks no fields in <code>AssignmentRequest</code> as required.</li>
+<li><strong>Assignment request fields.</strong> The spec's <code>AssignmentRequest</code> also includes <code>grading_type</code>, <code>display_date</code>, <code>start_date</code>, <code>end_date</code>, and <code>description_plaintext</code>, which are not in the docs' create table or PATCH field list. It has no <code>state</code> field; the docs describe <code>state</code> handling on assignment create and update.</li>
+<li><strong>Assignment response fields.</strong> The spec's <code>Assignment</code> also includes <code>category_id</code>, <code>description_plaintext</code>, and <code>grading_scale</code>, which are not in the docs' Assignment schema. (LMS Provider Differences mentions <code>category_id</code> and <code>grading_scale</code>.) The spec marks <code>created</code>, <code>last_modified</code>, and <code>due_date</code> nullable; the docs mark <code>created</code> and <code>last_modified</code> guaranteed.</li>
+<li><strong><code>grading_type</code>.</strong> Docs: <code>"points"</code>. Spec <code>GradingType</code>: <code>points</code>, <code>percent</code>, <code>pass_fail</code>, <code>letter_grade</code>.</li>
+<li><strong><code>submission_types</code>.</strong> Docs: <code>link</code>, <code>text</code>. Spec <code>SubmissionType</code>: <code>link</code>, <code>file</code>, <code>text</code>, <code>discussion</code>.</li>
+<li><strong>Attachment fields.</strong> Docs: <code>type</code>, <code>url</code>, <code>text</code>, <code>title</code>, <code>description</code>. Spec <code>Attachment</code> (responses): <code>type</code>, <code>title</code>, <code>description</code>, <code>file_external_id</code>, <code>size</code>, <code>thumbnail_url</code>, <code>url</code>, with no <code>text</code>. Spec <code>AttachmentRequest</code> (used in both <code>AssignmentRequest</code> and <code>SubmissionRequest</code>): <code>type</code> with enum <code>file</code> only, <code>title</code>, <code>description</code>, <code>url</code>, with no <code>text</code>.</li>
+<li><strong>Flags.</strong> Docs: <code>missing</code>, <code>late</code>, <code>excluded</code>. Spec <code>SubmissionFlag</code>: <code>excused</code>, <code>late</code>, <code>missing</code>.</li>
+<li><strong>Submission <code>id</code>.</strong> Docs schema: String (UUID), guaranteed. Spec: "Deprecated. The Clever unique identifier of the submission. Will always be empty if the upstream LMS provider is Google Classroom; it is currently still present for Canvas and Schoology LMSs but will be removed in the near future."</li>
+<li><strong><code>extra_attempts</code> type.</strong> Docs: String. Spec: integer.</li>
+<li><strong><code>assignment_id</code> format.</strong> Docs: String (UUID). Spec: string with no format; <code>section_id</code> and <code>user_id</code> are <code>mongo-id</code>.</li>
+<li><strong>District LMS fields.</strong> Docs <code>lms_state</code> values: <code>success</code>, <code>matching_in_progress</code>, <code>disconnected</code>, <code>error</code>, <code>""</code>. Spec adds <code>initial_sync_processing</code> and <code>pending_authorization</code>. Docs <code>last_lms_sync</code> and <code>lms_matched_percentage</code> are not in the spec. The spec's District has <code>lms_type</code> (<code>canvas</code>, <code>schoology</code>, <code>google_classroom</code>, <code>""</code>), which the docs pages here do not mention.</li>
+<li><strong><code>lms_status</code> scope.</strong> Docs: Users, Sections, and Events. Spec: <code>lms_status</code> (<code>synced_in_lms</code> boolean) on <code>User</code> and <code>Section</code> only.</li>
+<li><strong>Response codes.</strong> Spec responses: all operations list 200 and 401; <code>POST</code> and both <code>PATCH</code> operations list 400; all except <code>POST</code> list 404; both <code>PATCH</code> operations list 500. The API Errors page also documents 403 (invalid token) and 405 (unsupported method), and 400 <code>INVALID_ID</code> for <code>GET</code> assignment, where the spec's <code>GET</code> assignment lists 200, 401, and 404.</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="../products/lms-connect.html">Clever LMS Connect</a></li>
+<li><a href="../products/app-partner-onboarding.html#lms-connect">App Partner Onboarding</a> and <a href="../products/certification.html">Certification and Going Live</a></li>
+<li><a href="../products/secure-sync.html">Clever Secure Sync</a></li>
+<li><a href="data-model.html">Clever Data Model</a> (LMS fields on the district, user, and section objects; <code>lms_type</code> appears only in the spec)</li>
+<li><a href="api-responses-and-errors.html">API Responses and Errors</a></li>
+<li><a href="glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (all read 2026-11-05; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>Clever LMS Connect - API Reference — https://dev.clever.com/docs/api-reference (updated 2026-08-10)</li>
+<li>Clever LMS Connect - API Errors — https://dev.clever.com/docs/clever-lms-connect-api-errors (updated 2026-03-26)</li>
+<li>Clever LMS Connect - LMS Provider Differences — https://dev.clever.com/docs/lms-connect-output-behavior (updated 2026-11-04)</li>
+<li>Clever LMS Connect Certification Guide — https://dev.clever.com/docs/lms-connect-certification-guide (updated 2026-09-14)</li>
+<li>Clever LMS Connect - Submitting Schoology Submissions — https://dev.clever.com/docs/submitting-schoology-submissions (updated 2026-03-26)</li>
+<li>Clever LMS Connect - Core Concepts — https://dev.clever.com/docs/core-concepts (updated 2026-09-16) (cited for the pagination conflict only)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p><strong>OpenAPI spec</strong> (read 2026-11-05)</p>
+<ul>
+<li><code>full-v3.yml</code> (version <code>3.1.0</code>) in https://github.com/Clever/swagger-api — paths under <code>/sections/{section_id}/assignments…</code>; definitions <code>Assignment</code>, <code>AssignmentRequest</code>, <code>Attachment</code>, <code>AttachmentRequest</code>, <code>Submission</code>, <code>SubmissionRequest</code>, <code>SubmissionsLink</code>, <code>SubmissionFlag</code>, <code>SubmissionType</code>, <code>GradingType</code>, <code>District</code>, <code>LmsStatus</code></li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

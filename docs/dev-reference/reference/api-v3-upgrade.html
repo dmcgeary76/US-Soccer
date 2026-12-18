@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Clever API v3.x Upgrade Guide and FAQs | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Clever API v3.x Upgrade Guide and FAQs</h1>
+<p>As of 2026-11-05. Core content comes from the two dev.clever.com pages listed under Sources, each read 2026-11-05. Page <code>updatedAt</code> dates are in Sources. Docs change; re-check before relying on a detail.</p>
+<ul>
+<li>Both pages carry the banner "Clever Complete Agreement Required."</li>
+<li>The Upgrade Guide covers upgrading "from Clever API v2.x to v3.x." For questions about a specific implementation, it says to contact integrations@clever.com.</li>
+<li>The full list of endpoints removed in v3.0 (from the API v3.x changelog page) is on <a href="data-model.html#endpoints-removed-in-v30-api-v3x">Clever Data Model</a>. This page does not repeat it.</li>
+</ul>
+<h2>What's new in v3.x (Upgrade Guide)</h2>
+<ul>
+<li>For the fuller list of v3.1 changes, the guide points to "What's new in API v3.1?" (https://dev.clever.com/docs/api-v31); see <a href="data-model.html">Clever Data Model</a>.</li>
+<li>"The most significant change in v3.x is <strong>user consolidation</strong>": students, teachers, staff, and admins are represented by a unified <strong>Multi-Role User</strong> object.</li>
+<li>Key benefits listed: one user = one Clever ID; more accurate role tracking; better support for users with multiple roles (e.g., teacher + staff).</li>
+<li>New features listed (as of 2026-11-05):</li>
+<li><strong>Clever LMS Connect (v3.1):</strong> API v3.1 introduces the Gradebook Sync API. See <a href="../products/lms-connect.html">Clever LMS Connect</a>.</li>
+<li><strong>Enhanced user demographic data (v3.1):</strong> e.g., <code>student.section_504_status</code> and <code>student.disability.disability_status</code>. Field list: <a href="data-model.html#rolesstudent">Clever Data Model</a>.</li>
+<li><strong>Attendance Data Support (v3.1):</strong> "Coming soon!" See Documentation conflicts and <a href="../products/attendance.html">Clever Attendance Data</a>.</li>
+<li><strong>Content Mapping (v3.0+):</strong> API v3.0 introduced the Content Mapping API, which lets districts map resources to a course in Clever. This associates the resource with the course and with related sections and users, "which can be used to inform downstream user routing, or content access."</li>
+</ul>
+<h2>Summary of breaking changes (Upgrade Guide)</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>v2.x</th>
+<th>v3.x</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User Endpoints</td>
+<td>Role-specific endpoints (e.g., <code>/teachers</code>, <code>/students</code>)</td>
+<td>Consolidated; filter by role (e.g., <code>/users?role=teacher</code>, <code>/users?role=student</code>)</td>
+</tr>
+<tr>
+<td>User IDs</td>
+<td>Role-specific</td>
+<td>Role-agnostic</td>
+</tr>
+<tr>
+<td>Events API</td>
+<td>Filter by <code>record_type=</code> to obtain specific user events</td>
+<td>All user events returned; filter in application by role</td>
+</tr>
+<tr>
+<td>Related Endpoints</td>
+<td>Legacy role-based IDs</td>
+<td>Multi-Role User ID</td>
+</tr>
+</tbody>
+</table>
+<h2>Multi-role users (Upgrade Guide)</h2>
+<ul>
+<li>In API v2.1 and earlier, each user type (students, teachers, school admins, district admins, student contacts) was a separate object. A teacher with both teacher and staff accounts needed separate credentials for each role.</li>
+<li>From v3.0, all user types are consolidated into a single user object.</li>
+<li>The guide says that if an app syncs teachers, staff (school admins), or district admins, "it's likely" multi-role users currently have separate accounts in the app.</li>
+<li><strong>Data Browser (Secure Sync only):</strong> the Data Browser view can be toggled between v2 and v3 (toggle in the top right corner).</li>
+</ul>
+<h3>Permissions, access, and user experience (Upgrade Guide)</h3>
+<ul>
+<li>One user record may hold two or all three of these roles. The guide's example: govern access by which classrooms a user teaches (<code>/users/{id}/sections</code>) and which schools they administer (<code>/users/{id}/schools</code>).</li>
+<li>Where permissions are broader, "you could assign a maximum or minimum set of permissions based on which roles are present" (e.g., a teacher who is also staff gets staff-level permissions, if staff should always have a superset).</li>
+<li>If teachers, staff, and district admins have different experiences, "consider providing an easy way for multi-role users to toggle between experiences in your UI."</li>
+</ul>
+<h3>Staff role (Upgrade Guide)</h3>
+<ul>
+<li>The user type previously called <code>school admins</code> is now <code>staff</code>. Non-teaching school staff such as guidance counselors, principals/vice principals, and school nurses are referred to as <strong>staff</strong> from v3.x on.</li>
+<li>A staff user's <code>staff</code> object has its own <code>roles</code> designation: <code>PortalOnly</code> (standard portal experience) or <code>SchoolTechLead</code> (designated by the district; receives a special set of permissions and features in Clever).</li>
+<li>"You might consider" granting <code>SchoolTechLead</code> users additional access in your app.</li>
+<li><code>title</code> is an optional field districts can include in their SIS sync to give a user's specific function.</li>
+<li>The guide's example staff user (shortened) shows the top-level <code>id</code> as the v3.x multi-role user ID and <code>roles.staff.legacy_id</code> as the v2.x ID:</li>
+</ul>
+<pre><code class="language-json">{ &quot;id&quot;: &quot;63850203bfb8460546071eef&quot;,
+  &quot;roles&quot;: { &quot;staff&quot;: { &quot;roles&quot;: [&quot;PortalOnly&quot;], &quot;schools&quot;: [&quot;63850203bfb8460546071e5f&quot;],
+    &quot;staff_id&quot;: &quot;12342&quot;, &quot;title&quot;: &quot;Principal&quot;, &quot;legacy_id&quot;: &quot;63850203bfb8460546071ee2&quot; } } }
+</code></pre>
+<h2>Migrating users (Upgrade Guide)</h2>
+<ul>
+<li>A migration tool matches legacy IDs to v3.x user IDs (linked Help Center article: "Request API V3 Migration CSVs").</li>
+<li>For some apps, data "need not be stored or revived every new school year." The guide says the simplest path for them is to switch to API 3.0 at a chosen date and time over the summer, "when no users from the prior year are expected to still be using your program," and begin syncing all new data at Back to School.</li>
+<li>"For most partners, we'll want to ensure users are migrated seamlessly to version API 3.0."</li>
+<li><strong>Students:</strong> "All student Clever IDs from all prior API versions will remain the same in API 3.x." Students are "the only user type whose <strong>legacy_id</strong> and <strong>id</strong> values on their user record will be the same."</li>
+<li><strong>Teachers, staff, district admins:</strong> each role object has a <code>legacy_id</code> holding the Clever ID from previous API versions. "The Clever ID at the /users level should supersede all IDs in your database."</li>
+<li><strong>Contacts:</strong> v3.x significantly changed how Clever handles student-contact relationships. Clever recommends reviewing its Contacts and Guardians and v2.x-to-v3.x contacts migration pages (both links are broken; see Documentation conflicts). Contact fields are on <a href="data-model.html#rolescontact-contacts-guardians">Clever Data Model</a>.</li>
+<li><strong>Multi-role users:</strong> merge records that existed as separate users in prior versions to the new user Clever ID. If the app keeps separate teacher and staff accounts, Clever recommends associating each account with <code>id</code> (v3.x user ID) rather than relying on <code>legacy_id</code> as a primary identifier.</li>
+<li>Example workflow, as given:
+  1. Iterate through the <code>role</code> array on the v3.x user object.
+  2. At each node, match the <code>legacy_id</code> of each role against existing accounts.
+  3. If the user matches an account, associate it with the provided <code>id</code> (3.x user ID).</li>
+<li>If separate accounts per user type are required, developers can add complete matching by role by adding the <code>?role</code> parameter to the user endpoint and using the respective role fields. "Separate accounts will have one Clever ID for updates moving forward."</li>
+</ul>
+<h2>Testing the v3.x endpoints (recommended) (Upgrade Guide)</h2>
+<ul>
+<li>Before upgrade work, Clever recommends testing the v3.x endpoints to see how user records and their roles are displayed.</li>
+<li>The guide names the Clever API Developer Collection in Postman as "the best way to do this," with setup details on the Exploring the Clever API page.</li>
+</ul>
+<h2>Steps to upgrade: Migration Checklist (Upgrade Guide)</h2>
+<p>The checklist, in the guide's order:</p>
+<ol>
+<li>Audit current usage of role-based endpoints</li>
+<li>Migrate to the v3.x User ID</li>
+<li>Update your User Endpoints</li>
+<li>Adjust Event Handling (if applicable)</li>
+<li>Account for Identity API Changes (SSO)</li>
+<li>Plan for Multi-Role Users</li>
+<li>Testing with sandbox data</li>
+</ol>
+<h3>1. Audit current usage of role-based endpoints</h3>
+<ul>
+<li>Clever recommends reviewing the integration for endpoints that rely on role-based querying. Examples, "not limited to": <code>/v2.0/students</code>, <code>/v2.0/teachers/{id}</code>, <code>/v2.1/teachers/{id}/sections</code>, <code>/v2.1/school_admins/{id}</code>.</li>
+<li>Any such endpoint "will need to be updated to use their v3.x equivalent." Note which endpoints you use and update them after step 2.</li>
+</ul>
+<h3>2. Migrate to the v3.x User ID</h3>
+<ul>
+<li>Every user has a new universal Clever User ID. "<strong>This ID is the same in v3.0 and v3.1</strong>."</li>
+<li>"You must update your application's database to associate users with their new ID," because calls that take a user ID (e.g., <code>/v3.1/users/{id}</code>) need it.</li>
+<li>Migration strategy, as listed:</li>
+<li>Fetch all users via <code>/v3.1/users</code></li>
+<li>Match with existing records (email, SIS ID, etc.)</li>
+<li>Store the new user ID in your database</li>
+<li>Use the v3 user ID in all related endpoint calls</li>
+<li>Request API v3.x Migration CSVs via the App Dashboard, under <strong>Settings &gt; District Setup</strong></li>
+</ul>
+<h3>3. Update your User Endpoints</h3>
+<p>Example: <code>GET /v2.1/teachers</code> becomes <code>GET /v3.1/users?role=teacher</code> (both with <code>Authorization: Bearer {district_app_token}</code>).</p>
+<table>
+<thead>
+<tr>
+<th>v2.x</th>
+<th>v3.x</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/students</code></td>
+<td><code>/users?role=student</code></td>
+</tr>
+<tr>
+<td><code>/teachers</code></td>
+<td><code>/users?role=teacher</code></td>
+</tr>
+<tr>
+<td><code>/school_admins</code></td>
+<td><code>/users?role=staff</code></td>
+</tr>
+<tr>
+<td><code>/district_admins</code></td>
+<td><code>/users?role=district_admin</code></td>
+</tr>
+<tr>
+<td><code>/students/{id}</code>, <code>/teachers/{id}</code>, <code>/school_admins/{id}</code>, <code>/district_admins/{id}</code></td>
+<td><code>/users/{id}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Related data: "Any endpoint that previously used a role-specific ID to return associated data must now use the v3 user ID."</p>
+<table>
+<thead>
+<tr>
+<th>v2.x (as written in the guide)</th>
+<th>v3.x</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/teachers/{id}/mystudents</code></td>
+<td><code>/users/{id}/mystudents</code></td>
+</tr>
+<tr>
+<td><code>/students/{id}/teachers</code></td>
+<td><code>/users/{id}/myteachers</code></td>
+</tr>
+<tr>
+<td><code>/students/{id}/mycontacts</code></td>
+<td><code>/users/{id}/mycontacts</code></td>
+</tr>
+<tr>
+<td><code>/teachers/{id}/sections</code>, <code>/students/{id}/sections</code></td>
+<td><code>/users/{id}/sections</code></td>
+</tr>
+<tr>
+<td><code>/students/{id}/schools</code>, <code>/teachers/{id}/schools</code>, <code>/school_admins/{id}/schools</code></td>
+<td><code>/users/{id}/schools</code></td>
+</tr>
+<tr>
+<td><em>(new)</em></td>
+<td><code>/users/{id}/resources</code></td>
+</tr>
+</tbody>
+</table>
+<h3>4. Adjust Event Handling (if applicable)</h3>
+<ul>
+<li>The Events API is described as "an optional implementation." If the app uses Events on v2.x, "you will need to update how your application handles user events for API v3.x."</li>
+<li>"The Events API <strong>no longer supports filtering by user type</strong>." Example: <code>GET /v2.0/events?record_type=student</code> becomes <code>GET /v3.1/events?record_type=users</code>.</li>
+<li><strong>Best practice</strong> (as labeled): "You'll need to filter events by user role on your end using the user object returned in each event."</li>
+<li>The v3.x Events API keeps the v2.x event ordering. "Your integration should continue to process events in the order they are received, not by event type." See <a href="../products/secure-sync.html#events-api-delta-syncs-updating-data-with-events">Clever Secure Sync</a>.</li>
+</ul>
+<h3>5. Account for Identity API Changes (SSO)</h3>
+<ul>
+<li>"The type field on /me will now return "user" for any user records instead of a specific role type."</li>
+<li>The example <code>/me</code> response has <code>"type": "user"</code> at the top level and in <code>data</code>, plus <code>data.id</code>, <code>data.district</code>, <code>data.authorized_by</code> (<code>"district"</code>), and <code>links</code> with <code>self</code> (<code>/me</code>), <code>canonical</code> (<code>/v3.1/users/{id}</code>), and <code>district</code> (<code>/v3.1/districts/{id}</code>).</li>
+<li><strong>Important</strong> (as labeled): "Do not rely on the type field to provide role information anymore — use the roles array on the user record to better understand the user's context." See <a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a>.</li>
+</ul>
+<h3>6. Plan for Multi-Role Users</h3>
+<ul>
+<li>"Your app should be able to gracefully handle this use case." The guide points to Multi-Role Users in Clever (summarized on <a href="data-model.html#multi-role-users-multi-role-users-in-clever">Clever Data Model</a>).</li>
+<li><strong>Option 1: Consolidate roles into one app account</strong> (one account per user, regardless of role).</li>
+<li><strong>Option 2: Role-specific accounts</strong> (each role a separate account; let the user switch between them in the UI).</li>
+<li>Permissions: "you could assign permissions based on highest role available from Clever, or allow District Admins to manually assign elevated permissions in your app."</li>
+</ul>
+<h3>7. Testing with sandbox data</h3>
+<ul>
+<li>Clever recommends testing with your existing sandbox district and Clever dev application on API v3.x.</li>
+<li>If using the Events API, Clever recommends connecting to the <strong>#DEMO Certification ISD - Events</strong> sandbox district, "which automatically rotates through a 3-day data set." To connect a dev app, contact integrations@clever.com. See <a href="../products/secure-sync.html#testing-testing-your-secure-sync-integration">Clever Secure Sync</a>.</li>
+</ul>
+<h2>FAQs (API v3.x FAQs)</h2>
+<ul>
+<li><strong>Will users have new IDs in Clever v3.0?</strong> "Yes. In v3.0, Clever introduced the user ID field, which represents a user's specific identifier regardless of role."</li>
+<li><strong>Data differences between v1.1 and v3.0?</strong> "One of the biggest changes is the introduction of a single <code>users</code> object instead of separate objects for each user type." Query by role with a parameter such as <code>/users?role=teacher</code>.</li>
+<li><strong>Criteria for a user with multiple roles:</strong> the user "must first have either a teacher account or a staff (school admin) account. District admins can also have an additional staff or teacher account in Clever."</li>
+<li><strong>Does the SIS have to support multiple roles?</strong> "The district provides user data by role." For an SFTP district, all teachers must appear in <code>teachers.csv</code>, and any user there gets a teacher account. If the same user also appears in <code>staff.csv</code> with the same email address, Clever also creates a staff account and associates it with the same user ID.</li>
+<li><strong>Upper limit on roles per user:</strong> a user can have the roles of teacher, staff, and district admin, "but cannot have more than one of the same role type." "Students are limited to the student role."</li>
+</ul>
+<h2>Documentation conflicts (as of 2026-11-05)</h2>
+<ul>
+<li><strong>v2.x related-endpoint names.</strong> The Upgrade Guide's Related Data table lists <code>/teachers/{id}/mystudents</code> and <code>/students/{id}/mycontacts</code>. The API v3.x changelog lists the removed v2.x endpoints as <code>/teachers/{id}/students</code> and <code>/students/{id}/contacts</code>. The spec files <code>v2.0.yml</code> and <code>v2.1.yml</code> (swagger-api repo, last commit 2026-10-21) contain <code>/teachers/{id}/students</code> and <code>/students/{id}/contacts</code> and neither <code>mystudents</code> nor <code>mycontacts</code> path.</li>
+<li><strong><code>roles</code> shape.</strong> The Upgrade Guide's text refers to "the <code>role</code> array on the v3.x user object" (migration workflow) and "the roles array on the user record" (step 5). Its own staff example shows <code>roles</code> as an object keyed by role (<code>"roles": { "staff": { ... } }</code>), as does the Users schema recorded on <a href="data-model.html#user-users">Clever Data Model</a>.</li>
+<li><strong>New user IDs.</strong> The FAQs answer "Yes" to "Will users have new IDs in Clever v3.0?" The Upgrade Guide's step 2 says "In v3.x, every user has a new universal Clever User ID," while its Students section states "All student Clever IDs from all prior API versions will remain the same in API 3.x."</li>
+<li><strong>Attendance availability.</strong> The Upgrade Guide lists "Attendance Data Support (v3.1)" as "Coming soon!" The Attendance Data pages document the attendance endpoint as available by request, in preview. See <a href="../products/attendance.html">Clever Attendance Data</a>.</li>
+<li><strong>Broken and legacy links.</strong> All were recorded as 404 on 2026-11-05. As of 2026-12-15 only the <code>resources-1</code> link still fails; for the others the <code>.md</code> version returns an error but the HTML URL loads an older page that is not listed in <code>llms.txt</code>.</li>
+<li>Upgrade Guide → https://dev.clever.com/docs/student-contacts ("Contacts and Guardians"; legacy page)</li>
+<li>Upgrade Guide → https://dev.clever.com/docs/migrating-from-v2x-contacts-to-v3x-contacts ("Migrating from v2.x Contacts to 3.x Contacts"; legacy page)</li>
+<li>Upgrade Guide → https://dev.clever.com/reference/resources-1 ("Resources"; still fails with and without <code>.md</code>)</li>
+<li>API v3.x FAQs → https://dev.clever.com/v2.1/docs ("API v2.1 Documentation") and https://dev.clever.com/v2.0/docs/new-in-api-v20 ("New in API v2.0"); legacy pages</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="data-model.html">Clever Data Model</a> (endpoints removed in v3.0, <code>roles</code> objects, multi-role users)</li>
+<li><a href="../products/secure-sync.html">Clever Secure Sync</a> (Events, testing sandboxes)</li>
+<li><a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a> (<code>/me</code>)</li>
+<li><a href="../products/lms-connect.html">Clever LMS Connect</a></li>
+<li><a href="../products/attendance.html">Clever Attendance Data</a></li>
+<li><a href="api-responses-and-errors.html">Clever API Responses, Errors, Libraries and TLS</a></li>
+<li><a href="../products/certification.html">Certification and Going Live</a></li>
+<li><a href="glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (all read 2026-11-05; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>API v3.x Upgrade Guide — https://dev.clever.com/docs/api-v3-upgrade-guide (updated 2026-03-26)</li>
+<li>API v3.x FAQs — https://dev.clever.com/docs/api-v3-faqs (updated 2026-04-02)</li>
+<li>API v3.x (changelog) — https://dev.clever.com/docs/new-in-api-v3 (updated 2026-03-26)</li>
+<li>Attendance Data API Overview — https://dev.clever.com/docs/attendance-data-overview (updated 2026-03-26)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p><strong>OpenAPI spec</strong></p>
+<ul>
+<li>https://github.com/Clever/swagger-api — <code>v2.0.yml</code> and <code>v2.1.yml</code> (path names only). Last commit 2026-10-21; read 2026-11-05.</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Clever Attendance Data | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Clever Attendance Data</h1>
+<p>As of 2026-11-05. Core content comes from the three dev.clever.com Attendance Data pages listed under Sources, each read 2026-11-05, plus a comparison against Clever's API spec (<code>full-v3.yml</code> in https://github.com/Clever/swagger-api, last commit 2026-10-21). Page <code>updatedAt</code> dates are in Sources. Docs change; re-check before relying on a detail.</p>
+<p>Two of the pages have similar titles: "Attendance Data API Overview" (slug <code>attendance-data-overview</code>) covers the schema and endpoint; "Attendance Data - Overview" (slug <code>attendance-data-how-does-it-work</code>) covers district ingestion and retention. This page calls them <strong>API Overview</strong> and <strong>How It Works</strong>.</p>
+<h2>Access (as of 2026-11-05)</h2>
+<ul>
+<li>All three pages carry the banner "Clever Complete Agreement Required": "This feature is included with a Clever Complete subscription."</li>
+<li>How It Works: "Access is provided by request only!" Existing partners request access through their Application Success Manager; others contact the Partner Engineering team (integrations@clever.com).</li>
+<li>Once approved, the app is "granted attendance data scopes as well as access to a Clever-managed sandbox district containing demo attendance data" (How It Works).</li>
+<li>The endpoints "are in preview and subject to change based on partner feedback" (API Overview).</li>
+</ul>
+<h2>What it is for (API Overview)</h2>
+<ul>
+<li>The page opens: "This page will cover the main use cases supported by attendance data and a general outline of how it works." It does not include a separate list of use cases.</li>
+<li>"These endpoints allow app partners to retrieve student attendance records by section or school."</li>
+</ul>
+<h2>How districts provide attendance data (How It Works)</h2>
+<ul>
+<li>Districts "must first sync attendance data to Clever" before it reaches an app.</li>
+<li>"For this current iteration of attendance data ingestion, districts must use SFTP to sync CSV files exported from their SIS. Other forms of automated syncing do not currently support attendance data imports."</li>
+<li><code>attendance.csv</code> columns, as listed:</li>
+<li><code>Student_id</code></li>
+<li><code>School_id</code></li>
+<li><code>Section_id</code></li>
+<li><code>Attendance_date</code> (YYYY-MM-DD)</li>
+<li><code>Attendance_type</code> (daily, section)</li>
+<li><code>Attendance_status</code> (absent, tardy, present)</li>
+<li><code>Excuse_code</code></li>
+<li><code>Attendance_id</code></li>
+</ul>
+<h3>Incremental updates (How It Works)</h3>
+<ul>
+<li>"Our Attendance API is designed for incremental updates."</li>
+<li>Districts "are not required to upload their full attendance history with every sync." The system "accepts new or modified attendance records," so districts do not need to resend unchanged records.</li>
+<li>Pagination page: if a record with the same key (<code>date</code>, <code>student_id</code>, <code>section_id</code>, <code>school_id</code>) appears again, "it should be interpreted as an <strong>incremental update or overwrite</strong> of the existing record." "Only one record is expected per unique combination per day."</li>
+</ul>
+<h3>Retention (How It Works)</h3>
+<ul>
+<li>"Clever will store attendance records for 6 months past the date indicated in the <code>attendance_date</code> field."</li>
+</ul>
+<h2>Endpoint (API Overview)</h2>
+<ul>
+<li><code>GET /v3.1/attendance/schools/{school_id}</code> "retrieves attendance records for all students in a specific school."</li>
+<li>This is the only endpoint the page lists. The spec also defines a section endpoint; see Documentation conflicts.</li>
+<li>The page links a Postman Developer Collection for trying the Attendance API ("Be sure to use the "Attendance Data" environment") and the swagger file <code>v3.1-attendance.yml</code> in the swagger-api repo.</li>
+</ul>
+<h3>Query parameters (API Overview)</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>date_range_start</code></td>
+<td><code>date</code></td>
+<td>No</td>
+<td>Start date (<code>YYYY-MM-DD</code>). Use with <code>date_range_end</code>.</td>
+</tr>
+<tr>
+<td><code>date_range_end</code></td>
+<td><code>date</code></td>
+<td>No</td>
+<td>End date (<code>YYYY-MM-DD</code>). Use with <code>date_range_start</code>.</td>
+</tr>
+<tr>
+<td><code>attendance_status</code></td>
+<td><code>enum</code></td>
+<td>No</td>
+<td><code>present</code>, <code>absent</code>, or <code>tardy</code>.</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td><code>integer</code></td>
+<td>No</td>
+<td>Records per page. Default <code>100</code>. Max <code>1000</code>.</td>
+</tr>
+<tr>
+<td><code>starting_after</code></td>
+<td><code>string</code></td>
+<td>No</td>
+<td>Base64-encoded cursor for pagination.</td>
+</tr>
+<tr>
+<td><code>ending_before</code></td>
+<td><code>string</code></td>
+<td>No</td>
+<td>Base64-encoded cursor for pagination.</td>
+</tr>
+</tbody>
+</table>
+<p>The Data API's general maximum is 10,000 records per page (Pagination and Response Limits, recorded on <a href="secure-sync.html#pagination-and-response-limits-pagination-and-response-limits">Clever Secure Sync</a>). The attendance page gives <code>1000</code>.</p>
+<h2>Attendance record fields (API Overview)</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>attendance_date</code></td>
+<td>Yes</td>
+<td><code>date</code> (<code>YYYY-MM-DD</code>)</td>
+<td>The date the record applies to.</td>
+</tr>
+<tr>
+<td><code>attendance_status</code></td>
+<td>Yes</td>
+<td><code>enum</code> (<code>present</code>, <code>absent</code>, <code>tardy</code>)</td>
+<td>The student's status for that day or section.</td>
+</tr>
+<tr>
+<td><code>attendance_type</code></td>
+<td>Yes</td>
+<td><code>enum</code> (<code>daily</code>, <code>section</code>)</td>
+<td>Type of record.</td>
+</tr>
+<tr>
+<td><code>created</code></td>
+<td>Yes</td>
+<td><code>datetime</code> (ISO 8601, UTC)</td>
+<td>When Clever first saw this record.</td>
+</tr>
+<tr>
+<td><code>district_id</code></td>
+<td>Yes</td>
+<td><code>string</code></td>
+<td>Clever ID for the district.</td>
+</tr>
+<tr>
+<td><code>excuse_code</code></td>
+<td>No</td>
+<td><code>string</code></td>
+<td>District-defined code for an excuse or absence reason.</td>
+</tr>
+<tr>
+<td><code>last_modified</code></td>
+<td>Yes</td>
+<td><code>datetime</code> (ISO 8601, UTC)</td>
+<td>Most recent change to the record.</td>
+</tr>
+<tr>
+<td><code>school_id</code></td>
+<td>Yes</td>
+<td><code>string</code></td>
+<td>Clever ID for the school.</td>
+</tr>
+<tr>
+<td><code>section_id</code></td>
+<td>No</td>
+<td><code>string</code></td>
+<td>Clever ID of the section, if attendance is section-specific.</td>
+</tr>
+<tr>
+<td><code>sis_id</code></td>
+<td>No</td>
+<td><code>string</code></td>
+<td>SIS-provided ID for the attendance object, if available.</td>
+</tr>
+<tr>
+<td><code>student_id</code></td>
+<td>Yes</td>
+<td><code>string</code></td>
+<td>Clever ID for the student.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The page's Notes say <code>clever_id</code>, <code>district_id</code>, <code>school_id</code>, <code>student_id</code>, <code>created</code>, <code>last_modified</code>, <code>attendance_date</code>, <code>attendance_status</code>, and <code>attendance_type</code> "will always be present in the response." The table above marks eight of these Yes; <code>clever_id</code> is not in the table (see Documentation conflicts).</li>
+<li>"All datetime values follow the ISO 8601 format and are in UTC."</li>
+<li>"If <code>attendance_type</code> is <code>section</code>, the <code>section_id</code> may be included."</li>
+</ul>
+<h3><code>last_attendance_sync</code> (API Overview)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>last_attendance_sync</code></td>
+<td>No</td>
+<td><code>datetime</code> (ISO 8601, UTC)</td>
+<td>"Timestamp of the last successful attendance sync for the district. Returned in <code>/v3.1/districts</code>."</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../reference/data-model.html#fields-in-the-openapi-spec-but-not-in-the-data-model-docs-as-of-2026-11-05">Clever Data Model</a> lists <code>last_attendance_sync</code> among District fields found in the spec but not in the data model docs. The API Overview attendance page documents it, as above.</p>
+<h3>Response shape (API Overview example, shortened)</h3>
+<p>The response has a <code>data</code> array of records and a <code>links</code> array with <code>self</code>, <code>next</code>, and <code>prev</code> entries. The <code>next</code> link carries <code>starting_after</code>; the <code>prev</code> link carries <code>ending_before</code>. In the example, a <code>daily</code> record has no <code>section_id</code>.</p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    { &quot;attendance_date&quot;: &quot;2025-04-01&quot;, &quot;attendance_status&quot;: &quot;tardy&quot;, &quot;attendance_type&quot;: &quot;section&quot;,
+      &quot;created&quot;: &quot;2025-04-08T23:45:50.000Z&quot;, &quot;district_id&quot;: &quot;67f420226197b96bc273ed3d&quot;,
+      &quot;excuse_code&quot;: &quot;excusecodej0c&quot;, &quot;last_modified&quot;: &quot;2025-04-08T23:45:50.000Z&quot;,
+      &quot;school_id&quot;: &quot;67f421692eda0e3fa1880e4f&quot;, &quot;section_id&quot;: &quot;67f421692eda0e3fa1880e8a&quot;,
+      &quot;sis_id&quot;: &quot;sisideOrct&quot;, &quot;student_id&quot;: &quot;67f421692eda0e3fa1880e53&quot; },
+    { &quot;attendance_date&quot;: &quot;2025-04-01&quot;, &quot;attendance_status&quot;: &quot;present&quot;, &quot;attendance_type&quot;: &quot;daily&quot;,
+      &quot;...&quot;: &quot;no section_id&quot; }
+  ],
+  &quot;links&quot;: [
+    { &quot;rel&quot;: &quot;self&quot;, &quot;uri&quot;: &quot;/v3.1/attendance/schools/{school_id}?...&amp;limit=10&amp;starting_after=...&quot; },
+    { &quot;rel&quot;: &quot;next&quot;, &quot;uri&quot;: &quot;/v3.1/attendance/schools/{school_id}?...&amp;limit=10&amp;starting_after=...&quot; },
+    { &quot;rel&quot;: &quot;prev&quot;, &quot;uri&quot;: &quot;/v3.1/attendance/schools/{school_id}?...&amp;limit=10&amp;ending_before=...&quot; }
+  ]
+}
+</code></pre>
+<h2>Pagination (Attendance Data - Pagination)</h2>
+<ul>
+<li>The Attendance API uses <strong>cursor-based pagination</strong>. The page says this "ensures consistent traversal of results, even as new data is added to the system."</li>
+<li>Records come back in a stable order by the composite sort key <code>(date, student_id, section_id, school_id)</code>. <code>student_id</code>, <code>section_id</code>, and <code>school_id</code> are Clever-generated identifiers.</li>
+<li>If there are more records than fit on one page, the response "will contain a starting_after token referencing the last record returned. Use this token in the next request to retrieve the following page."</li>
+<li>The <code>starting_after</code> cursor is a base64-encoded composite key of <code>date</code>, <code>student_id</code>, <code>section_id</code>, and <code>school_id</code> (all Clever IDs). Decoded example: <code>2025-04-01_67f421692eda0e3fa1880e53_67f421692eda0e3fa1880e8d_67f421692eda0e3fa1880e4f</code>.</li>
+<li>If a field is missing for a record (e.g., a section or student ID), its position holds a zero-padded placeholder of 24 characters, the length of a standard ID: <code>2025-04-01_67f421692eda0e3fa1880e53_000000000000000000000000_67f421692eda0e3fa1880e4f</code>.</li>
+<li>"You do not need to decode cursors params. Simply pass the <code>starting_after</code> token from one response into the next request."</li>
+<li>Base64 is used "to represent composite keys in a compact, consistent format" and to "allow future schema flexibility without breaking existing integrations." The cursor "is intentionally designed to be treated as an opaque value."</li>
+<li>Record uniqueness: records are uniquely identified by <code>date</code>, <code>student_id</code>, <code>section_id</code>, and <code>school_id</code>. See <a href="#incremental-updates-how-it-works">Incremental updates</a> for repeated keys.</li>
+</ul>
+<h2>Documentation conflicts (as of 2026-11-05)</h2>
+<p>Spec comparison uses <code>full-v3.yml</code> (the file <code>llms.txt</code> links). For the attendance paths and definitions, <code>v3.1-attendance.yml</code> (the file the API Overview links) matches <code>full-v3.yml</code> exactly.</p>
+<ul>
+<li><strong>Section endpoint.</strong> The API Overview says the endpoints retrieve records "by section or school" but lists only <code>GET /v3.1/attendance/schools/{school_id}</code>. The spec defines both <code>/attendance/schools/{school_id}</code> (<code>listAttendanceForSchool</code>) and <code>/attendance/sections/{section_id}</code> (<code>listAttendanceForSection</code>), with the same query parameters.</li>
+<li><strong>Required fields.</strong> The API Overview's schema table marks eight fields Required, and its Notes say nine fields "will always be present in the response." The spec's <code>Attendance</code> definition has no <code>required</code> list.</li>
+<li><strong><code>clever_id</code>.</strong> The API Overview's Notes list <code>clever_id</code> as always present, but <code>clever_id</code> is not in the page's schema table or example response, and not in the spec's <code>Attendance</code> definition (<code>full-v3.yml</code>).</li>
+<li><strong><code>limit</code> default.</strong> The API Overview gives default <code>100</code>, max <code>1000</code>. The spec gives <code>minimum: 1</code>, <code>maximum: 1000</code> and no default.</li>
+<li><strong>Paired date parameters.</strong> The API Overview says to use <code>date_range_start</code> and <code>date_range_end</code> together. The spec lists both as independent optional <code>date</code> parameters.</li>
+<li><strong>Cursor and field names.</strong> The Pagination page names the first key component <code>date</code>; the record field is <code>attendance_date</code>.</li>
+<li><strong>Availability.</strong> The API v3.x Upgrade Guide lists "Attendance Data Support (v3.1)" as "Coming soon!" The three Attendance Data pages document the API as available by request, in preview. See <a href="../reference/api-v3-upgrade.html">API v3.x Upgrade Guide</a>.</li>
+<li>Spec details with no doc counterpart (not conflicts): ID fields are typed <code>format: mongo-id</code>; the attendance paths list responses <code>200</code>, <code>400</code>, <code>401</code>, <code>404</code>, <code>500</code>.</li>
+</ul>
+<p>No <code>https://dev.clever.com/docs/</code> links on these three pages returned 404 on 2026-11-05.</p>
+<h2>Related</h2>
+<ul>
+<li><a href="../reference/data-model.html">Clever Data Model</a> (District object, <code>last_attendance_sync</code>)</li>
+<li><a href="secure-sync.html">Clever Secure Sync</a> (Data API pagination and tokens)</li>
+<li><a href="../reference/api-responses-and-errors.html">Clever API Responses, Errors, Libraries and TLS</a></li>
+<li><a href="../reference/api-v3-upgrade.html">Clever API v3.x Upgrade Guide and FAQs</a></li>
+<li><a href="app-partner-onboarding.html">App Partner Onboarding</a></li>
+<li><a href="../reference/glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (all read 2026-11-05; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>Attendance Data API Overview — https://dev.clever.com/docs/attendance-data-overview (updated 2026-03-26)</li>
+<li>Attendance Data - Overview — https://dev.clever.com/docs/attendance-data-how-does-it-work (updated 2026-03-26)</li>
+<li>Attendance Data - Pagination — https://dev.clever.com/docs/attendance-data-pagination (updated 2026-03-26)</li>
+<li>API v3.x Upgrade Guide — https://dev.clever.com/docs/api-v3-upgrade-guide (updated 2026-03-26)</li>
+<li>Pagination and Response Limits — https://dev.clever.com/docs/paging-and-limits (updated 2026-03-26)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p><strong>OpenAPI spec</strong></p>
+<ul>
+<li>https://github.com/Clever/swagger-api — <code>full-v3.yml</code> (<code>swagger: '2.0'</code>, <code>info.version</code> 3.1.0, <code>basePath: /v3.1</code>) and <code>v3.1-attendance.yml</code>. Last commit 2026-10-21; read 2026-11-05.</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

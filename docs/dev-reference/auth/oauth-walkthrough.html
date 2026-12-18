@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Example OAuth/OIDC Walkthrough | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Example OAuth/OIDC Walkthrough</h1>
+<p>As of 2026-11-05. All core content comes from the dev.clever.com pages listed under Sources, read 2026-11-05. Page <code>updatedAt</code> dates are in Sources. Docs change; re-check before relying on a detail. For concepts (login paths, token types, claims, lifetimes), see <a href="clever-oidc-sso.html">Clever SSO / OIDC</a>.</p>
+<h2>What the page covers</h2>
+<ul>
+<li>The page walks through "the OAuth 2.0 authorization grant flow steps manually to obtain an SSO Bearer Token from the Clever API, which is used to log users into your application." The tool used is Postman.</li>
+<li>The page carries the banner "Clever Complete Agreement Required": "This feature is included with a Clever Complete subscription."</li>
+<li>The page covers getting an authorization code, exchanging it for tokens, and calling <code>/me</code>. It does not mention <code>/userinfo</code>; for that endpoint see <a href="clever-oidc-sso.html#the-userinfo-endpoint-the-userinfo-endpoint-updated-2026-07-27">Clever SSO / OIDC</a>.</li>
+</ul>
+<h2>Prerequisites</h2>
+<ul>
+<li>Access to a Clever Developer Application. The page recommends "a Clever dev app that you have access to and can freely modify." To get one, sign up at https://www.clever.com/developer-signup or contact the Application Success Manager.</li>
+<li>Access to Postman (download: https://www.postman.com/downloads/).</li>
+</ul>
+<h2>Step 1: Set an accessible redirect URI</h2>
+<ul>
+<li>In the dev account, log into the Application Dashboard and go to <strong>Settings &gt; Instant Login</strong>.</li>
+<li>Update the OAuth Settings so the <strong>first</strong> Redirect URI listed is <code>https://localhost:3000</code>, then select <strong>Save</strong>.</li>
+<li>The page states: "Clever will always use the first Redirect URI listed by default."</li>
+</ul>
+<h2>Step 2: Set up the token request in Postman (before getting the code)</h2>
+<p>The page says to set this up first because "The authorization code is only valid for a minute once it's been provided on the API."</p>
+<ul>
+<li>New <strong>POST</strong> request to <code>https://clever.com/oauth/tokens</code>.</li>
+<li><strong>Body</strong> tab, keys and values:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code</code></td>
+<td>(left blank until Step 3)</td>
+</tr>
+<tr>
+<td><code>grant_type</code></td>
+<td><code>authorization_code</code></td>
+</tr>
+<tr>
+<td><code>redirect_uri</code></td>
+<td><code>https://localhost:3000</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Authorization</strong> tab: Type <strong>Basic Auth</strong>. Username = the dev app's Client ID; Password = the Client Secret.</li>
+<li>The page does not say which Postman body type (encoding) to select. <a href="clever-oidc-sso.html#endpoints-and-setup">Clever SSO / OIDC</a> records that OAuth Implementation says <code>/oauth/tokens</code> accepts <code>application/x-www-form-urlencoded</code> and <code>application/json</code> bodies only.</li>
+</ul>
+<h2>Step 3: Get the authorization code</h2>
+<ol>
+<li>Copy the page's Log in With Clever (LIWC) sample URL: <code>https://clever.com/oauth/authorize?response_type=code&amp;redirect_uri=https%3A%2F%2Fexample.com&amp;client_id=YOUR_CLIENT_ID</code></li>
+<li>Paste it into a browser without pressing Enter. The page then says: "go back to Hall Monitor and copy your dev app's Client ID from the Info page." Replace <code>YOUR_CLIENT_ID</code> with it.</li>
+<li>Populate <code>redirect_uri</code> with <code>https://localhost:3000</code> (the page shows the finished URL only as a screenshot).</li>
+<li>The page says: "copy the URL and open a new tab in your browser, then paste the Authorization Code into the URL bar" (see Documentation conflicts on what is pasted). This leads to a Clever login page. The page suggests using "your demo district with the demo Clever USD data set" and logging in as a sample student.
+   - Tips from the page: the student number <code>243615677</code> for a quick user; paste the demo district's district id into the school picker to reach the login page quickly.</li>
+<li>After logging in, the browser shows an error page. The authorization code is in that page's URL.</li>
+</ol>
+<h2>Step 4: Exchange the code for tokens</h2>
+<ul>
+<li>Paste the code into the <code>code</code> value in Postman and click <strong>Send</strong>, within 60 seconds ("in the next 60 seconds!"). The page calls this querying "the Clever Identity API."</li>
+<li>A successful response contains <code>access_token</code>. It may also contain <code>id_token</code> "if your dev app is configured to use OpenID Connect (OIDC)."</li>
+</ul>
+<h2>Step 5: Use the tokens</h2>
+<ul>
+<li><strong><code>access_token</code>:</strong> the page says it can be used to query <code>www.clever.com/v3.0/me</code> (link text as written; see Documentation conflicts). In Postman, open a new <strong>GET</strong> request, set Authorization Type to <strong>Bearer token</strong>, paste the <code>access_token</code>, and send.</li>
+<li><strong><code>id_token</code>:</strong> "you can paste this into a JSON Web Token decoder that allows users to decode such tokens."</li>
+</ul>
+<h2>Consistency with Clever SSO / OIDC</h2>
+<p>Checked against <a href="clever-oidc-sso.html">Clever SSO / OIDC</a> (dev docs read 2026-10-22). These items agree:</p>
+<ul>
+<li>Authorization endpoint <code>https://clever.com/oauth/authorize</code> and token endpoint <code>https://clever.com/oauth/tokens</code>.</li>
+<li>Authorization code valid one minute.</li>
+<li>Token exchange with HTTP Basic using the client ID and secret.</li>
+<li>Clever uses the first redirect URI listed by default.</li>
+<li><code>id_token</code> is returned only when the app is configured for OIDC.</li>
+<li>Sandbox districts are reached in the school picker by district ID.</li>
+</ul>
+<p>The differences are listed under Documentation conflicts.</p>
+<h2>Documentation conflicts (as of 2026-11-05)</h2>
+<ul>
+<li><strong><code>/me</code> host.</strong> The walkthrough says the <code>access_token</code> can query <code>www.clever.com/v3.0/me</code>. <a href="clever-oidc-sso.html#claims-and-identifiers">Clever SSO / OIDC</a> records <code>/me</code> at <code>https://api.clever.com/v3.0/me</code>, and the <a href="moodle-sso.html">Moodle SSO Integration Guide</a> lists <code>https://api.clever.com/v3.0/me</code>.</li>
+<li><strong>Link anchor.</strong> The <code>/me</code> link points to <code>https://dev.clever.com/docs/api-v3-upgrade-guide#5-accounting-for-identity-api-changes-sso</code>. The page loads (200 on 2026-11-05), but its heading is "5. Account for Identity API Changes (SSO)" and its own table of contents links <code>#5-account-for-identity-api-changes-sso</code>. That section says the <code>type</code> field on <code>/me</code> "will now return \"user\" for any user records."</li>
+<li><strong>Where to find the Client ID.</strong> Step 1 uses the Application Dashboard (Settings &gt; Instant Login). Step 3 says to copy the Client ID from "the Info page" in "Hall Monitor." The Moodle SSO Integration Guide says the Client ID and secret are in the "Clever application developer dashboard <strong>Settings</strong>."</li>
+<li><strong>What is pasted into the URL bar.</strong> The page says "copy the URL and open a new tab in your browser, then paste the Authorization Code into the URL bar." The item described in the same sentence, and the one that leads to the Clever login page, is the completed LIWC URL; the code itself is obtained after login.</li>
+<li><strong>Test data set name.</strong> The walkthrough says "the demo Clever USD data set." The naming conflict between "Clever USD" and "Clear Water ISD" on the Testing page is recorded on <a href="../products/secure-sync.html#documentation-conflicts-as-of-2026-10-22">Clever Secure Sync</a>.</li>
+</ul>
+<p>No <code>https://dev.clever.com/docs/&lt;slug&gt;</code> link on the page returned 404 on 2026-11-05.</p>
+<h2>Related</h2>
+<ul>
+<li><a href="clever-oidc-sso.html">Clever SSO / OIDC</a> — endpoints, token types, claims, lifetimes, <code>/userinfo</code></li>
+<li><a href="moodle-sso.html">Moodle SSO Integration Guide</a></li>
+<li><a href="../reference/api-v3-upgrade.html">API v3 Upgrade</a></li>
+<li><a href="../products/app-partner-onboarding.html">App Partner Onboarding</a> — dev apps and sandbox districts</li>
+<li><a href="../products/secure-sync.html">Clever Secure Sync</a> — sandbox data sets</li>
+<li><a href="../reference/glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (read 2026-11-05; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>Example OAuth/OIDC Walkthrough — https://dev.clever.com/docs/example-oauth-walkthrough (updated 2026-04-09)</li>
+<li>API v3.x Upgrade Guide — https://dev.clever.com/docs/api-v3-upgrade-guide (updated 2026-03-26) (anchor check and section 5 only)</li>
+<li>Moodle SSO Integration Guide — https://dev.clever.com/docs/moodle-sso-integration-guide (updated 2026-03-26) (Client ID location and <code>/me</code> URL only)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Certification and Going Live | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Certification and Going Live</h1>
+<p>As of 2026-10-22. Core content comes from the dev.clever.com pages listed under Sources, each read 2026-10-22. Docs change; re-check before relying on a detail. For what partners build before certification, see <a href="app-partner-onboarding.html">App Partner Onboarding</a>.</p>
+<h2>What certification is (Certification Overview)</h2>
+<ul>
+<li>To connect with live districts and obtain a production account, an application must be certified by Clever's Partner Engineering team. Getting Started: access to live district data requires Clever certification.</li>
+<li>Integrations must be "secure, resilient, and scalable." Clever has core requirements integrations must meet to connect with live districts and access production data.</li>
+<li>After building and testing with a development app, the partner submits a survey answering key questions about how the integration works. Clever reviews the responses and the integration for architectural best practices.</li>
+<li>Certification process varies by integration type: Clever SSO Certification, Clever Secure Sync Certification, and Clever LMS Certification.</li>
+<li>A Clever Complete agreement is required; the Certification Overview says to contact the Application Success Manager or application-interest@clever.com to secure one.</li>
+<li>Stated benefits ("Why should I certify?"): connect with real users (live districts and real user data); ease of use for customers; compatibility with the Clever ecosystem; visibility in the Clever Application Gallery; certification image assets.</li>
+</ul>
+<h2>Process and timing</h2>
+<p>All three certification guides (SSO, Secure Sync, LMS Connect) describe the same four steps:</p>
+<ol>
+<li><strong>Build Integration.</strong></li>
+<li><strong>Submit for Certification.</strong> The certification form link comes from the Application Success Manager if the partner did not receive one during the onboarding call.</li>
+<li><strong>Review</strong> by Partner Engineering against the certification requirements.</li>
+<li><strong>Results and Next Steps</strong> by email, with a call scheduled if needed.</li>
+</ol>
+<ul>
+<li><strong>Timing:</strong> "We typically allow 1 - 2 weeks to complete the certification after submission." This is the review window. Build time varies with "your business needs, data model, and technical constraints" (the SSO guide says "varies based on"; the Secure Sync and LMS Connect guides say "varies depending on"). The docs give no build-time estimate.</li>
+<li>An app that has also built SSO alongside Secure Sync checks the SSO requirements; "No additional District SSO Certification Survey is required" (Secure Sync Certification Guide).</li>
+</ul>
+<h2>SSO certification (Clever Single Sign-On Certification Guide, updated 2026-10-12)</h2>
+<p>Applies to the SSO portion of an SSO + Rostering integration.</p>
+<p><strong>Before submitting (checklist):</strong></p>
+<ul>
+<li>Visit Clever Academy.</li>
+<li>Link users from the Clever sandbox district to users in the app, and provide one working example of SSO for each supported user type.</li>
+<li>Provide a redirect URI for testing, set under <strong>Settings &gt;&gt; Instant Login</strong>.</li>
+<li>Set supported user types under <strong>Settings &gt;&gt; Instant Login</strong>.</li>
+<li>Test using the "Testing Logins" guide (the link was recorded as 404 on 2026-10-22; as of 2026-12-15 its <code>.md</code> version returns an error and the HTML URL loads an older page; the current page is Testing Your SSO Integration).</li>
+<li>Meet the integration requirements.</li>
+</ul>
+<p><strong>Pre-launch checklist:</strong></p>
+<ul>
+<li>Configure the exact HTTPS redirect URI, including any trailing slash.</li>
+<li>Support Clever Portal, Instant Login, and Log in with Clever entry points.</li>
+<li>Make authorization-code exchange idempotent.</li>
+<li>Call <code>/v3.0/me</code> with an explicit API version and define routing for multi-role users.</li>
+<li>Render an empty state for users with no sections when the app relies on roster data.</li>
+<li>Account for access-token expiration and the app's own session behavior.</li>
+</ul>
+<p><strong>Integration requirements:</strong></p>
+<ul>
+<li>Use the authorization grant flow.</li>
+<li>Review the shared-devices SSO guidelines (Keeping SSO Secure).</li>
+<li>Use all relevant data from the Clever API.</li>
+<li>Use API v3.0 or v3.1 for all new integrations.</li>
+<li>Clearly indicate to users that they are logged in to the correct account.</li>
+<li>Use the Clever ID as the primary identifier.</li>
+<li>Match users on Clever ID or email address during login.</li>
+<li>Allow users to log in on the primary redirect URI, secured with HTTPS.</li>
+<li>Show a friendly error screen when logins fail.</li>
+<li>Provide a "Log Out" button.</li>
+</ul>
+<p><strong>Recommendations (not requirements):</strong> a Log in with Clever button on the login page; prompt for required fields not available from the API during first login; use available Clever data such as name and email; support UTF-8 names; override existing sessions on new Clever auth requests for shared devices.</p>
+<p><strong>Callout (SSO Certification Guide):</strong> "SSO through the Clever Portal is strongly recommended." The guide says "Clever <strong>strongly</strong> recommends that your integration should support at least SSO via the Clever Portal," and that "SSO through a Log in with Clever button is optional."</p>
+<p><strong>Questions to answer:</strong> browser support (Chrome, Firefox, Internet Explorer, Safari, Mobile Safari, Mobile Chrome); whether the app needs fields beyond those provided and prompts for them; inactivity timeout; what users see when logged out and whether the window closes.</p>
+<p><strong>Also required for certification:</strong> the default (first) redirect URI must be publicly accessible (Testing Your SSO Integration).</p>
+<h2>Secure Sync certification (Clever Secure Sync Certification Guide, updated 2026-10-12)</h2>
+<p>Requirements, pre-launch checklist, and questionnaire topics are on <a href="secure-sync.html#certification-clever-secure-sync-certification-guide">Clever Secure Sync</a>. The guide provides the Certification ISD data set and its edge-case spreadsheet for testing.</p>
+<h2>LMS Connect certification (Clever LMS Connect Certification Guide, updated 2026-09-14)</h2>
+<ul>
+<li>Available only to existing Secure Sync partners; v3.1 only.</li>
+<li>Requirements and pre-launch checklist: see <a href="app-partner-onboarding.html#lms-connect">App Partner Onboarding</a>.</li>
+</ul>
+<h2>Going live (Going Live)</h2>
+<p>Going live lets districts find the app in the App Gallery, request an invitation to connect, and launch a connection with the production app.</p>
+<p><strong>SSO and Secure Sync:</strong></p>
+<ul>
+<li>After certification, Clever clones the <strong>development</strong> application account to create a <strong>production</strong> account, found in the dropdown at the top of the dashboard.</li>
+<li>A <strong>Go Live</strong> wizard guides launch preparation. Once it is complete, the app is live: district administrators can add it, the partner can invite districts, and depending on wizard selections the app may be searchable in the district dashboard and shown in the application gallery.</li>
+<li>A partner with an existing SSO integration adding Secure Sync should contact integrations@clever.com.</li>
+<li>Connecting with districts: see <a href="district-connections.html">App Partner District Connections</a>.</li>
+</ul>
+<p><strong>LMS Connect:</strong></p>
+<ul>
+<li>After certification, Clever enables LMS Connect scopes on the existing production account, and the partner can invite districts.</li>
+</ul>
+<h2>Documentation conflicts and broken links (as of 2026-10-22)</h2>
+<ul>
+<li><strong>Log in with Clever.</strong> The SSO Certification Guide's pre-launch checklist says to support Clever Portal, Instant Login, and Log in with Clever entry points. The same guide says "SSO through a Log in with Clever button is optional" and lists the button under Recommendations. Best Practices &amp; Edge Cases lists "Include a Log in with Clever button" under best practices.</li>
+<li><strong>Settings location.</strong> The SSO Certification Guide says to set the redirect URI and supported user types under "Settings &gt;&gt; Instant Login." Setting up Clever Single Sign-On and Testing Your SSO Integration place them under Settings &gt; Integration.</li>
+<li><strong>LMS certification link.</strong> The Certification Overview links the LMS certification guide at <code>/docs/clever-secure-sync-certification-guide-copy</code>. Recorded as 404 on 2026-10-22; as of 2026-12-15 its <code>.md</code> version returns an error and the HTML URL loads an older version of the LMS certification guide. The current page is <code>/docs/lms-connect-certification-guide</code>.</li>
+<li><strong>"Testing Logins" link.</strong> <code>/docs/il-testing</code>: recorded as 404 on 2026-10-22; as of 2026-12-15 its <code>.md</code> version returns an error and the HTML URL loads an older page.</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="app-partner-onboarding.html">App Partner Onboarding</a></li>
+<li><a href="district-connections.html">App Partner District Connections</a></li>
+<li><a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a></li>
+<li><a href="secure-sync.html">Clever Secure Sync</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (all read 2026-10-22; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>Certification Overview — https://dev.clever.com/docs/certification-overview (updated 2026-07-27)</li>
+<li>Getting Started with Clever — https://dev.clever.com/docs/getting-started (updated 2026-07-27)</li>
+<li>Clever Single Sign-On Certification Guide — https://dev.clever.com/docs/district-sso-certification-guide (updated 2026-10-12)</li>
+<li>Clever Secure Sync Certification Guide — https://dev.clever.com/docs/secure-sync-certification-guide (updated 2026-10-12)</li>
+<li>Clever LMS Connect Certification Guide — https://dev.clever.com/docs/lms-connect-certification-guide (updated 2026-09-14)</li>
+<li>Going Live — https://dev.clever.com/docs/going-live (updated 2026-07-27)</li>
+<li>Testing Your SSO Integration — https://dev.clever.com/docs/testing-your-sso-integration (updated 2026-10-05)</li>
+<li>Setting up Clever Single Sign-On — https://dev.clever.com/docs/setting-up-district-sso (updated 2026-05-27)</li>
+<li>Clever Single Sign-On - Best Practices &amp; Edge Cases — https://dev.clever.com/docs/best-practices-edge-cases (updated 2026-09-14)</li>
+<li>Keeping SSO Secure — https://dev.clever.com/docs/il-security (updated 2026-03-26)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

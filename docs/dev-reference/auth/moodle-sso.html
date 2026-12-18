@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Moodle SSO Integration Guide | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Moodle SSO Integration Guide</h1>
+<p>As of 2026-11-05. All core content comes from the dev.clever.com pages listed under Sources, read 2026-11-05. Page <code>updatedAt</code> dates are in Sources. Docs change; re-check before relying on a detail. For Clever SSO concepts, see <a href="clever-oidc-sso.html">Clever SSO / OIDC</a>.</p>
+<h2>Scope</h2>
+<ul>
+<li>The page is for application partners that use Moodle to deliver content and manage courses. It says Clever SSO "may be helpful" to let users access that content more easily.</li>
+<li>The page states the integration "can be set up with minimal development work," but "there are aspects of it that may still require engineering based on your needs."</li>
+<li><strong>SSO only:</strong> "this guide is meant for Clever SSO integrations with Moodle only and does not include any guidance for rostering."</li>
+<li><strong>Moodle version:</strong> "This guide is written with version 4.0 in mind. If you are working with a different version of Moodle, some aspects may not apply." (As of 2026-11-05.)</li>
+</ul>
+<h2>Setting up the OAuth connection in Moodle</h2>
+<ul>
+<li>Requires Moodle administrator access.</li>
+<li>Path: <strong>Site administration &gt; Server &gt; OAuth 2 services</strong>.</li>
+<li>Moodle offers two ways to create the service: a built-in <strong>Clever</strong> service or a <strong>Custom</strong> service.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Clever service</th>
+<th>Custom service</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>When to use</td>
+<td>"In newer versions of Moodle, you should see an option to create a new \"Clever\" service."</td>
+<td>"If you do not see the option to create a Clever service in your Moodle instance."</td>
+</tr>
+<tr>
+<td>What Moodle fills in</td>
+<td>Selecting it "will pre-populate some fields in the configuration page."</td>
+<td>Nothing stated; the page lists endpoints and field mappings to configure.</td>
+</tr>
+<tr>
+<td>What you enter</td>
+<td>"all you need to do is provide a <em>Client ID</em> and <em>Client secret</em>"</td>
+<td>"additional configuration steps involving authentication endpoints and field mappings" (below).</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Client ID and Client secret: the page says these "can be found in your Clever application developer dashboard <strong>Settings.</strong>"</li>
+<li>Clever service: "Once you've provided your client credentials, you are done!" The page says the Moodle login page should then show a Clever login button.</li>
+</ul>
+<h3>Custom service: endpoints</h3>
+<p>The page's screenshot caption: under "Edit", "the second icon from the left represents endpoint configuration and the third represents field mappings."</p>
+<table>
+<thead>
+<tr>
+<th>Moodle endpoint name</th>
+<th>Value on the page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>authorization_endpoint</code></td>
+<td><code>https://clever.com/oauth/authorize</code></td>
+</tr>
+<tr>
+<td><code>token_endpoint</code></td>
+<td><code>https://clever.com/oauth/tokens</code></td>
+</tr>
+<tr>
+<td><code>userinfo_endpoint</code></td>
+<td><code>https://api.clever.com/v3.0/me</code></td>
+</tr>
+<tr>
+<td><code>userdata_endpoint</code></td>
+<td><code>https://api.clever.com/v3.0/users</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Custom service: field mappings</h3>
+<p>External field name → Moodle internal field name, as written on the page:</p>
+<table>
+<thead>
+<tr>
+<th>External</th>
+<th>Moodle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data-id</code></td>
+<td><code>idnumber</code></td>
+</tr>
+<tr>
+<td><code>data-name-first</code></td>
+<td><code>firstname</code></td>
+</tr>
+<tr>
+<td><code>data-name-last</code></td>
+<td><code>lastname</code></td>
+</tr>
+<tr>
+<td><code>data-email</code></td>
+<td><code>email</code></td>
+</tr>
+</tbody>
+</table>
+<p>The paragraph after the mappings ends mid-sentence: "Once you've set up the field mappings and" (as of 2026-11-05).</p>
+<h2>Issue: logins started from the Clever Portal</h2>
+<ul>
+<li>Many Clever users launch SSO from the Clever Portal, "Clever's SSO launchpad page."</li>
+<li><strong>Problem:</strong> "By default, your Moodle-Clever SSO integration is unable to handle authentication requests that are kicked off from the Clever Portal. This is because Moodle requires a state parameter for authentication requests in order to prevent CSRF attacks." The page shows the resulting Moodle error only as a screenshot.</li>
+<li><strong>Fix:</strong> re-initiate the authentication request from Moodle with the <code>state</code> parameter appended. "Clever will pass the state parameter through so all you need to do is adjust the authentication service to handle this use case."</li>
+<li><strong>Where:</strong> the Moodle source file <code>/admin/oauth2callback.php</code>. Process Clever-initiated requests that are missing <code>state</code> by building a new request that includes one.</li>
+</ul>
+<h3>Example workflow from the page (shortened)</h3>
+<p>The page's PHP example, with logging lines and some comments removed:</p>
+<pre><code class="language-php">$state = optional_param('state', '', PARAM_RAW);
+if ($state == '') {
+    $stateparams['wantsurl'] = new moodle_url('/');
+    $stateparams['sesskey'] = sesskey();
+    $stateparams['id'] = $issuer-&gt;get('id');
+    $params = array_merge([
+        'client_id' =&gt; $issuer-&gt;get('clientid'),
+        'redirect_uri' =&gt; new moodle_url('/admin/oauth2callback.php'),
+        'response_type' =&gt; 'code',
+        'scope' =&gt; optional_param('scope', null, PARAM_RAW),
+        'code' =&gt; optional_param('code', null, PARAM_RAW),
+        'state' =&gt; new moodle_url('/auth/oauth2/login.php', $stateparams),
+    ]);
+    $backtocleverurl = new moodle_url($clever_url, $params);
+    redirect($backtocleverurl);
+} else {
+    $code = required_param('code', PARAM_RAW);
+    $state = required_param('state', PARAM_LOCALURL);
+    $redirecturl = new moodle_url($state);
+    $params = $redirecturl-&gt;params();
+    if (isset($params['sesskey']) and confirm_sesskey($params['sesskey'])) {
+        $redirecturl-&gt;param('oauth2code', $code);
+        redirect($redirecturl);
+    } else {
+        print_error('invalidsesskey');
+    }
+}
+</code></pre>
+<ul>
+<li>When <code>state</code> is empty, the original line <code>print_error('missing state')</code> is commented out in the page's example, and the code redirects back to Clever with a <code>state</code> that points to <code>/auth/oauth2/login.php</code> and carries <code>wantsurl</code>, <code>sesskey</code>, and the issuer <code>id</code>.</li>
+<li>When <code>state</code> is present, the code checks the <code>sesskey</code> in it and redirects with <code>oauth2code</code> set to the authorization code. The page's comment calls <code>state</code> "used in moodle as a redirect url."</li>
+<li>The example uses a variable <code>$clever_url</code> that the snippet does not define. The page does not give its value.</li>
+</ul>
+<p><a href="clever-oidc-sso.html#clever-initiated-logins">Clever SSO / OIDC</a> records the general guidance from OAuth Implementation: Clever-initiated logins do not include <code>state</code> by default, and an app that requires <code>state</code> should restart authentication from its own site so it can include <code>state</code>.</p>
+<h2>Documentation conflicts (as of 2026-11-05)</h2>
+<ul>
+<li><strong>User info endpoint.</strong> This page sets Moodle's <code>userinfo_endpoint</code> field to <code>https://api.clever.com/v3.0/me</code>. The OIDC discovery document, as recorded on <a href="clever-oidc-sso.html#discovery-document-read-2026-10-22">Clever SSO / OIDC</a>, lists <code>userinfo_endpoint</code> as <code>https://api.clever.com/userinfo</code>.</li>
+<li><strong><code>userdata_endpoint</code> and SSO tokens.</strong> This page sets <code>userdata_endpoint</code> to <code>https://api.clever.com/v3.0/users</code>. <a href="clever-oidc-sso.html#token-types-and-data-access">Clever SSO / OIDC</a> records that OAuth Implementation lists <code>/me</code>, <code>/districts/{id}</code>, and <code>/users/{id}</code> as the endpoints SSO access tokens can reach. The collection endpoint <code>/v3.0/users</code> is not among the endpoints any dev docs page lists for SSO tokens.</li>
+<li><strong>Clever Complete.</strong> This page carries no "Clever Complete Agreement Required" banner, says it covers SSO with Moodle only and gives no guidance for rostering, and does not say whether rostering is also required. <a href="clever-oidc-sso.html#integration-model">Clever SSO / OIDC</a> records the SSO Quickstart's statement that "Clever no longer supports new standalone SSO-only integrations."</li>
+<li><strong>Where the Client ID is found (the pages name different locations).</strong> This page: "Clever application developer dashboard <strong>Settings</strong>." The <a href="oauth-walkthrough.html">Example OAuth/OIDC Walkthrough</a> uses Application Dashboard &gt; Settings &gt; Instant Login for redirect URIs and says to copy the Client ID from "the Info page" in "Hall Monitor."</li>
+<li><strong>Incomplete text.</strong> The sentence after the field mappings ends at "Once you've set up the field mappings and".</li>
+</ul>
+<p>The page contains no <code>https://dev.clever.com/docs/&lt;slug&gt;</code> links (checked 2026-11-05).</p>
+<h2>Related</h2>
+<ul>
+<li><a href="clever-oidc-sso.html">Clever SSO / OIDC</a> — endpoints, <code>state</code>, Portal logins, token access</li>
+<li><a href="oauth-walkthrough.html">Example OAuth/OIDC Walkthrough</a></li>
+<li><a href="../products/certification.html">Certification and Going Live</a></li>
+<li><a href="../products/app-partner-onboarding.html">App Partner Onboarding</a></li>
+<li><a href="../reference/glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (read 2026-11-05; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>Moodle SSO Integration Guide — https://dev.clever.com/docs/moodle-sso-integration-guide (updated 2026-03-26)</li>
+<li>Example OAuth/OIDC Walkthrough — https://dev.clever.com/docs/example-oauth-walkthrough (updated 2026-04-09) (Client ID location only)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

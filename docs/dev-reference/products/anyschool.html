@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>AnySchool (Rostering) | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>AnySchool (Rostering)</h1>
+<p>As of 2026-10-22, with updates on 2026-12-15 where marked. Core content comes from the Clever AnySchool Quickstart Guide (updated 2026-09-14; re-read 2026-12-15, unchanged) and Clever Complete Integration Types (updated 2026-07-27; read 2026-10-22). Help Center material is labeled where the dev docs are silent. Docs change; re-check before relying on a detail.</p>
+<h2>What it is</h2>
+<ul>
+<li>AnySchool lets app partners roster schools that are not already on Clever through their Clever Secure Sync integration (Quickstart).</li>
+<li>It is included with a Clever Complete integration and extends Secure Sync for schools not on Clever. Partners do not need to build or maintain a separate integration (Quickstart).</li>
+<li>After a district administrator connects a data source, Clever exposes the data through the Clever API using the same schema as other Secure Sync districts (Quickstart).</li>
+<li>The setup flow is hosted by Clever and white-labeled to the app's branding (Quickstart).</li>
+<li>The Quickstart carries the banner "Clever Complete Agreement Required."</li>
+<li>Integration Types: AnySchool <strong>requires a Clever Secure Sync integration</strong>. It is not a separate integration, but it requires additional scopes. "AnySchool is enabled on your production application by default."</li>
+</ul>
+<h2>Supported roster data sources (Quickstart)</h2>
+<p>The page's "Supported roster data sources" callout lists:</p>
+<ul>
+<li>Infinite Campus (API v1.2)</li>
+<li>Skyward</li>
+<li>Blackbaud</li>
+<li>Additional OneRoster API connections</li>
+<li>CSV upload (<code>users.csv</code>, <code>sections.csv</code>)</li>
+<li>SFTP Directory</li>
+</ul>
+<p>The district-facing "Data source requirements" table also includes <strong>ClassLink</strong> (see Documentation conflicts).</p>
+<h2>For app partners (Quickstart)</h2>
+<h3>Enable AnySchool</h3>
+<ul>
+<li>To learn more or request a demo, contact the Application Success Manager. If the app is still in development, contact Partner Engineering at integrations@clever.com.</li>
+</ul>
+<h3>Invite an AnySchool district</h3>
+<ol>
+<li>App Dashboard: <strong>Home &gt; Invite Districts &gt; Add an AnySchool District</strong>.</li>
+<li>Enter a name for the district. Clever uses this name to identify the district in the context of the app's connection.</li>
+<li>On the district overview page, select <strong>Send email invite</strong>.</li>
+<li>Enter the district administrator's email address.</li>
+<li>Ask the district administrator to complete the district setup steps (below).</li>
+</ol>
+<p>After Clever processes the district's data, use the district-app token to query the district as any other Secure Sync district. To tell that a district is an AnySchool connection, check the district object's <code>connection_type</code> field for <code>"anyschool"</code> (Districts page, updated 2026-10-27; see <a href="../reference/data-model.html#district-districts">Clever Data Model</a>). Additional invitation guidance: Help Center article 000001725, "For App Partners: Rostering schools via the AnySchool district setup flow" (not yet read).</p>
+<h3>Match existing records</h3>
+<p>When converting an existing customer to an AnySchool sync, match existing records to the data coming through Clever, with a custom matching workflow or Clever Matchmaker. See <a href="secure-sync.html#onboarding-and-matching-secure-sync-overview">Clever Secure Sync</a>.</p>
+<h3>Optional: test your sync with AnySchool</h3>
+<ol>
+<li>Contact the Application Success Manager with the development app's client ID and ask for AnySchool to be enabled for the app.</li>
+<li><strong>Home &gt; Invite Districts &gt; Add an AnySchool District</strong>.</li>
+<li>Create a test district and select <strong>Send email invite</strong>.</li>
+<li>Enter an email address you can access as the district email.</li>
+<li>Open the invitation email, verify the email address, and start the AnySchool setup flow.</li>
+<li>Select <strong>CSV Upload</strong> as the data source.</li>
+<li>Download the sample <code>users.csv</code> and <code>sections.csv</code> linked from the page.</li>
+<li>Upload both files, then select <strong>Save</strong>.</li>
+</ol>
+<p>After processing, an email arrives at the district email address. Retrieve the district-app token and query the Clever API to verify the data.</p>
+<h3>Pre-launch checklist</h3>
+<ul>
+<li>Confirm AnySchool is enabled for the development app before inviting districts.</li>
+<li>Confirm the district's data source is supported.</li>
+<li>Test the invitation, data-source setup, processing, token retrieval, and API query flow end to end.</li>
+<li>Use a matching plan for existing customer records.</li>
+<li>For CSV and SFTP Directory, validate both <code>users.csv</code> and <code>sections.csv</code> before upload.</li>
+<li>Reuse the app's Secure Sync data-consumption logic after the district's data is available.</li>
+</ul>
+<h2>For district administrators (Quickstart)</h2>
+<p>The page says the district completes these steps after accepting the invitation, and "your application partner cannot complete them for you." Exact fields vary by data source.</p>
+<ol>
+<li>Open the AnySchool invitation email and follow the link.</li>
+<li>Select a supported data source.</li>
+<li>Enter the requested credentials or complete provider-specific connection steps.</li>
+<li>Optionally select an SSO provider (see <a href="anyschool-sso.html">AnySchool SSO</a>).</li>
+<li>Review the configuration and confirm.</li>
+<li>Wait for Clever to process the roster data.</li>
+</ol>
+<h3>Data source requirements</h3>
+<table>
+<thead>
+<tr>
+<th>Data source</th>
+<th>Setup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Infinite Campus</td>
+<td>Base URL, client ID, and client secret.</td>
+</tr>
+<tr>
+<td>Skyward</td>
+<td>Base URL, client ID, and client secret (credential help link in the setup flow).</td>
+</tr>
+<tr>
+<td>Blackbaud</td>
+<td>Select Blackbaud, then complete the credential step in the setup flow.</td>
+</tr>
+<tr>
+<td>ClassLink</td>
+<td>In ClassLink Launchpad: <strong>Roster Server &gt; Manage &gt; Applications</strong>, <strong>+ Add</strong>, search for the application, <strong>+ Add</strong>, configure data-sharing permissions; then confirm in the AnySchool setup flow.</td>
+</tr>
+<tr>
+<td>Additional OneRoster API connections</td>
+<td>Contact the application partner to confirm availability and get setup guidance.</td>
+</tr>
+<tr>
+<td>CSV upload</td>
+<td>Upload <code>users.csv</code> and <code>sections.csv</code>.</td>
+</tr>
+<tr>
+<td>SFTP Directory</td>
+<td>Generate credentials for automated uploads; upload <code>users.csv</code> and <code>sections.csv</code> to the <code>anyschool</code> subdirectory.</td>
+</tr>
+</tbody>
+</table>
+<h3>SFTP Directory</h3>
+<ul>
+<li>SFTP and CSV upload use the same processing backend; SFTP Directory provides persistent credentials for automated transfers.</li>
+<li>Upload URL <code>sftp://sftp2.clever.com</code>, port <code>22</code>; username and password are generated automatically for the school organization (reveal the password with the eye icon).</li>
+<li>Upload <code>users.csv</code> and <code>sections.csv</code> to the <code>anyschool</code> subdirectory. Files uploaded to another directory are rejected by the Clever normalizer.</li>
+<li>Then confirm that Clever retrieved and normalized the files without errors.</li>
+<li>If the setup flow shows <strong>Failed to provision SFTP credentials</strong>, select <strong>Try again</strong>; if it persists, contact the application partner's support team.</li>
+<li>Full instructions: Help Center article 000001754, "SFTP Directory uploads" (not yet read).</li>
+</ul>
+<h2>District setup details (Help Center, read 2026-12-15)</h2>
+<p>Source: Help Center "Set up your AnySchool connection" (article 000001726, https://support.clever.com/hc/s/articles/000001726). The Quickstart links this article as "Rostering applications with AnySchool." The article is written for district administrators who received an invitation from an app. The Quickstart does not mention the 48-hour link expiry, the SFTP source dropdown, the update-by-re-upload rule, or the subprocessor statement.</p>
+<ul>
+<li>The setup link "expires 48 hours after you first open it, and it only works for your email address." The article says the link cannot be shared with an IT team; IT should give the administrator the connection details or files instead. If the link expires, the application can send a new one.</li>
+<li>Setup has four steps: Select data source, Connect data source, Set up SSO, Review and confirm.</li>
+<li>For SFTP, the administrator chooses an SFTP source: a named SIS or <strong>Self upload</strong>. "Self upload is selected by default, so change it if your SIS will send the files."</li>
+<li>After the administrator confirms, the sync "starts automatically." For CSV uploads the administrator also gets a sync report by email that flags data issues.</li>
+<li>To update data after setup, the article says to update the existing CSV files and upload them again: "Don't upload a brand new file, because that deletes your existing data."</li>
+<li>The article states Clever acts as a subprocessor for the application and follows the terms of any data processing agreement the district has with the application.</li>
+<li>Filtering what is sent depends on the data source. For a direct SIS connection, the article says to ask the application; for a OneRoster API system that supports filters, to work with that system's team.</li>
+<li>Related Help Center articles it names: "Set up SSO for AnySchool" (000001761, see <a href="anyschool-sso.html">AnySchool SSO</a>), "Connect your SIS to AnySchool" (000001763, not read), "Create and upload CSV files for AnySchool" and "Upload files with SFTP for AnySchool" (not read).</li>
+</ul>
+<h2>Documentation conflicts (as of 2026-12-15)</h2>
+<ul>
+<li><strong>ClassLink as a roster source.</strong> The Quickstart's "Supported roster data sources" callout omits ClassLink. The same page's data source table and SSO section describe ClassLink as a roster data source. The Help Center article lists six sources (Infinite Campus API v1.2, Skyward, Blackbaud, another OneRoster API data source, CSV file upload, SFTP) and does not list ClassLink.</li>
+<li><strong>SSO step wording.</strong> The Quickstart says "Optionally select an SSO provider." The Help Center article lists "Step 3: Set up SSO" and does not use the word optional.</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="anyschool-sso.html">AnySchool SSO</a></li>
+<li><a href="secure-sync.html">Clever Secure Sync</a></li>
+<li><a href="app-partner-onboarding.html">App Partner Onboarding</a></li>
+<li><a href="district-connections.html">App Partner District Connections</a></li>
+<li><a href="../reference/glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (read 2026-10-22)</p>
+<ul>
+<li>Clever AnySchool Quickstart Guide — https://dev.clever.com/docs/anyschool-rostering (updated 2026-09-14)</li>
+<li>Clever Complete Integration Types and Quickstart Guides — https://dev.clever.com/docs/integration-types (updated 2026-07-27)</li>
+<li>Districts — https://dev.clever.com/docs/districts (updated 2026-10-27; read 2026-11-05)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p><strong>Help Center</strong></p>
+<ul>
+<li>"Set up your AnySchool connection" (000001726) — https://support.clever.com/hc/s/articles/000001726 (read 2026-12-15, in a browser)</li>
+<li>Linked from the Quickstart, not read: 000001725 "For App Partners: Rostering schools via the AnySchool district setup flow"; 000001754 "SFTP Directory uploads"</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Clever LMS Connect | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Clever LMS Connect</h1>
+<p>As of 2026-11-05. All core content comes from the dev.clever.com pages listed under Sources, each read 2026-11-05. Page <code>updatedAt</code> dates are in Sources. Docs change; re-check before relying on a detail. Endpoint fields, LMS-specific field behavior, and error codes are on <a href="../reference/lms-connect-api.html">LMS Connect API</a>.</p>
+<h2>What it is</h2>
+<ul>
+<li>"Clever LMS Connect extends your existing Clever integration so your app can work with district LMS workflows such as grade passback and LTI 1.3 SSO." Use it "when your application already supports Clever rostering and you want to connect that data to LMS-specific workflows" (Overview).</li>
+<li>The Quickstart describes it as integrating with major LMSs "through a single, unified Clever API. Write your code once, and let Clever handle the complex routing and translation for each specific LMS."</li>
+<li><strong>Features</strong> once a connection is established (Overview; Quickstart):
+  1. <strong>LTI 1.3 Launch:</strong> district users can launch into the app from the LMS with LTI 1.3 SSO.
+  2. <strong>Gradebook access:</strong> the app can read and write assignments and gradebook entries in the LMS gradebook.
+  3. <strong>Data consistency across systems:</strong> "LMS Connect translates Clever IDs to LMS IDs to help prevent duplicate users and misaligned courses" (Overview).</li>
+<li>With the grade passback API, "assignment creation and student submissions happen in your product. That gives you control over when to sync assignment and submission data with the LMS" (Overview).</li>
+</ul>
+<h2>Who can use it (prerequisites)</h2>
+<ul>
+<li><strong>Clever Complete Agreement Required.</strong> Every page cited here carries this banner. Sign up at https://www.clever.com/developer-signup or email the Application Success Manager.</li>
+<li><strong>v3.1 only.</strong> "LMS Connect API endpoints are only available on v3.1 of the Clever API." To get started, contact the Application Success Manager (existing partners) or application-interest@clever.com (banner on every page cited here).</li>
+<li><strong>Existing Secure Sync partners.</strong> Every page cited here except the Quickstart carries the banner "This product is only available to existing Secure Sync partners." The Quickstart instead lists Secure Sync as a strong recommendation; see Documentation conflicts. See <a href="secure-sync.html">Clever Secure Sync</a>.</li>
+<li><strong>Quickstart prerequisites:</strong></li>
+<li>A Clever Developer Account (sign up at apps.clever.com/signup).</li>
+<li>A sandbox district populated with test data.</li>
+<li>An LMS sandbox for each LMS to be tested. The Clever sandbox needs users and classes that match users and classes in the LMS sandbox. Partner Engineering (integrations@clever.com) can help set one up.</li>
+<li>API v3.1 enabled.</li>
+<li>"A robust Clever Secure Sync integration: We highly recommend having your Clever Secure Sync integration up and running without major errors before integrating with Clever LMS Connect."</li>
+<li><strong>LTI 1.3 SSO</strong> (LTI 1.3 SSO page): "To get started, simply ensure you have a functioning Clever District SSO integration." See <a href="#lti-13-sso">LTI 1.3 SSO</a>.</li>
+</ul>
+<h2>Supported LMSs (as of 2026-11-05)</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Google Classroom</th>
+<th>Canvas</th>
+<th>Schoology</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LMS Connect / gradebook sync</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Quickstart; Beginner's Guide</td>
+</tr>
+<tr>
+<td>LTI 1.3 SSO</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>LTI 1.3 SSO: "currently only supported for <strong>Canvas</strong> and <strong>Schoology</strong>"</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>For SSO support for Google Classroom, the Testing and End-User Behavior page says to reach out to the success manager.</li>
+<li>The three LMSs do not support every field the same way. See <a href="../reference/lms-connect-api.html">LMS Connect API</a> and the <a href="#lms-specific-testing-notes">testing notes</a> below.</li>
+</ul>
+<h2>How it works (Overview; Quickstart)</h2>
+<ol>
+<li><strong>District setup.</strong> Districts connect their LMS to Clever through a self-service setup flow.</li>
+<li><strong>Data synchronization.</strong> After the LMS connection is established, Clever reads student, teacher, and course data from the LMS and matches it to existing records in Clever.</li>
+<li><strong>Support and issue resolution.</strong> Districts work with the Clever support team to resolve LMS connection or matching issues.</li>
+</ol>
+<ul>
+<li><strong>Starting a connection:</strong> the app can send an LMS Connect invitation to a district or accept an LMS Connect request from a district customer.</li>
+<li>The Overview includes a data-flow diagram showing LMS Connect between the app and the district LMS (image only, no text).</li>
+</ul>
+<h2>Design considerations</h2>
+<p>Both the Overview and the Quickstart ask partners to answer these questions before designing a grade passback integration:</p>
+<ol>
+<li><strong>When should the product push assignments to the LMS gradebook?</strong> Automatically when an assignment is created, or only after a teacher action such as clicking a <strong>Sync to LMS</strong> button.</li>
+<li><strong>When should the product push student results to the LMS?</strong> Automatically when a student completes work (e.g., an auto-graded quiz), or after teacher review and approval (e.g., a teacher-graded essay).</li>
+<li><strong>Will the product import changes to assignments or submissions from the LMS?</strong> "The simplest integration only pushes results to the LMS." The app can also read from the LMS gradebook to pull manual teacher edits back into the product (Overview).</li>
+</ol>
+<h2>Quickstart: sandbox setup (Quickstart)</h2>
+<p>In the sandbox, the partner plays both the App and the District Admin.</p>
+<ol>
+<li><strong>Establish the LMS connection.</strong>
+   - <em>District role:</em> log into the Clever Sandbox District Dashboard, go to the <strong>LMS Connect</strong> tab, and authorize a connection to the test LMS (e.g., Google Classroom).
+   - <em>App role:</em> in the App Dashboard, go to the sandbox district and send an "LMS Connect Request."
+   - <em>District role:</em> in the District Dashboard, review the pending invite and click <strong>Accept</strong>. Clever automatically begins matching the district's Clever roster records to their LMS accounts.</li>
+<li><strong>Get the sandbox API token.</strong> App Dashboard &gt; Data Sources &gt; Sandbox District; copy the Bearer Token.</li>
+<li><strong>Verify LMS readiness.</strong> "Before creating an assignment for a section, you should verify that the section is successfully matched and synced with the LMS." Call <code>GET https://api.clever.com/v3.1/sections/&lt;SECTION_ID&gt;</code> and check <code>synced_in_lms</code>; if <code>true</code>, the section is ready for grade passback.</li>
+<li><strong>Create an assignment.</strong> <code>POST /v3.1/sections/{section_id}/assignments</code>. On success Clever returns <code>200</code> <code>OK</code> with the new Assignment object, including its Clever-generated <code>id</code>. "Clever automatically translates this payload into the correct format for the destination LMS." The Quickstart's example body sets <code>title</code>, <code>description</code>, <code>due_date</code>, <code>state</code>, <code>grading_type</code>, <code>points_possible</code>, <code>assignee_mode</code>, <code>submission_types</code>, and <code>attachments</code> (see Documentation conflicts on its <code>state</code> value).</li>
+<li><strong>Sync submissions and grades.</strong> The Quickstart says to use <code>POST /v3.1/sections/{section_id}/assignments/{assignment_id}/submissions</code> when a student finishes the work and to include <code>score</code> to pass the grade to the LMS gradebook. Other pages describe a different flow; see Documentation conflicts.</li>
+</ol>
+<h2>Core concepts (Core Concepts)</h2>
+<ul>
+<li><strong>Key entities.</strong> The grade passback API adds two object types that are not in the Clever Data API schema:</li>
+<li><strong>Assignment:</strong> "an activity that can be completed by a student." Among other fields, it includes a due date and a potential score.</li>
+<li><strong>Submission:</strong> "a specific student's attempt at completing the assignment."</li>
+<li><strong>Authentication.</strong> Uses the same district-app token as a rostering connection, passed as a Bearer token in the request header.</li>
+<li><strong>Pagination.</strong> Differs from the Data API. Multi-page responses include a "next" link but no "previous" link. "This relative link is only valid for two hours after the original request is made."</li>
+<li><strong>Rate limits.</strong> Same as the Data API: 1200 requests per minute per Bearer token. Some requests, especially those for creating and updating assignments or submissions, may take longer than Data API requests, so do not set request timeouts too short; Clever recommends between 15 and 60 seconds.</li>
+</ul>
+<h2>LMS readiness and matching</h2>
+<ul>
+<li><strong><code>lms_state</code></strong> (API Reference): a field on <code>/districts/{id}</code> that indicates "if the LMS connection has been activated and if users have been matched (which is required for grade and assignment writeback)." Allowed values listed: <code>success</code>, <code>matching_in_progress</code>, <code>disconnected</code>, <code>error</code>, <code>""</code>.</li>
+<li><strong><code>lms_status.synced_in_lms</code></strong> (API Reference): Users, Sections, and Events can return an <code>lms_status</code> object with <code>synced_in_lms</code> set to <code>true</code> if the entity has been synced with LMS Connect. The page says this is useful for troubleshooting, particularly for Sections, whose sync status can be checked before making assignment calls.</li>
+<li><strong><code>last_lms_sync</code></strong>: timestamp of when Clever last received data from the LMS. <strong><code>lms_matched_percentage</code></strong>: percentage of matched students, teachers, and sections (API Reference).</li>
+<li><strong>Enabling these fields:</strong> "If you'd like to use these fields in your implementation, please submit a request via our Help Center to have them enabled" (API Reference). The Testing page likewise says to call <code>GET /districts/{id}</code> "if your app has LMS-specific district fields enabled."</li>
+<li><strong>Certification checklist:</strong> "Confirm <code>lms_state</code> shows that LMS matching is complete before writing assignments or submissions."</li>
+</ul>
+<h2>Endpoints (summary)</h2>
+<p>All under <code>/v3.1</code>. Full fields, required values, unsupported fields, and LMS quirks: <a href="../reference/lms-connect-api.html">LMS Connect API</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Method and path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /districts/{district_id}</code></td>
+<td>District LMS status (<code>lms_state</code>)</td>
+</tr>
+<tr>
+<td><code>POST /sections/{section_id}/assignments</code></td>
+<td>Create assignment</td>
+</tr>
+<tr>
+<td><code>GET /sections/{section_id}/assignments/{assignment_id}</code></td>
+<td>Get assignment</td>
+</tr>
+<tr>
+<td><code>PATCH /sections/{section_id}/assignments/{assignment_id}</code></td>
+<td>Update assignment</td>
+</tr>
+<tr>
+<td><code>DELETE /sections/{section_id}/assignments/{assignment_id}</code></td>
+<td>Delete assignment</td>
+</tr>
+<tr>
+<td><code>GET /sections/{section_id}/assignments/{assignment_id}/submissions</code></td>
+<td>View submissions</td>
+</tr>
+<tr>
+<td><code>GET /sections/{section_id}/assignments/{assignment_id}/submissions/{user_id}</code></td>
+<td>Get submission</td>
+</tr>
+<tr>
+<td><code>PATCH /sections/{section_id}/assignments/{assignment_id}/submissions/{user_id}</code></td>
+<td>Update submission</td>
+</tr>
+</tbody>
+</table>
+<p>Source: API Reference endpoint list. The API Reference says the <code>GET .../submissions</code> endpoint does not return a submission <code>id</code>, and its endpoints identify a student's submission by <code>user_id</code>. See Documentation conflicts on submission <code>id</code>.</p>
+<p><strong>Save your assignment IDs (API Reference):</strong> there is currently no way to call the API for a list of existing assignment IDs. Save each assignment ID in your own database to adjust assignments later; otherwise previously created assignments cannot be accessed in the API. If this happens, contact integrations@clever.com.</p>
+<h2>Gradebook sync flow (Gradebook Sync Beginner's Guide)</h2>
+<ul>
+<li><strong>Prerequisites:</strong> access to Clever's Postman Collection; the guide "Exploring the Clever API"; a baseline understanding of LMS Connect.</li>
+<li>The LMS Connect Postman Collection has a folder of identical requests for each LMS (Google Classroom, Canvas, Schoology). <strong>Environments &gt; LMS Connect Demo</strong> holds the LMS Connect variables; for the guide, "you should not need to edit any of these variables." Requests are sent with the environment set to "Development." The bearer token in the parent folder "is provided by Clever for demo purposes only."</li>
+<li>The steps for creating and managing assignments and submissions are the same for each LMS. The guide's walkthrough uses Google Classroom:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Postman request</th>
+<th>What the guide says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Create an assignment</td>
+<td><code>POST GC/Create Assignment</code></td>
+<td>Expect <code>200</code>. Save the returned <code>id</code>: "there is currently no way to view all assignments," so a lost ID means creating a new assignment. Every student enrolled in the section gets a submission record for the assignment.</td>
+</tr>
+<tr>
+<td>2. Edit the assignment</td>
+<td><code>PATCH GC/Update Assignment</code></td>
+<td>Example body changes <code>title</code>, <code>due_date</code>, <code>points_possible</code>. Set the <code>temp_assignment_id</code> variable to the assignment ID. Expect <code>200</code> and the updated record; changes show in the LMS.</td>
+</tr>
+<tr>
+<td>3. View submissions</td>
+<td><code>GET GC/View Submissions</code></td>
+<td>Submission records are auto-generated when the assignment is created. Expect <code>200</code> and one record per student. <code>user_id</code> identifies the student and is used to retrieve or update that student's submission. The response has no submission <code>id</code>.</td>
+</tr>
+<tr>
+<td>4. Update a submission</td>
+<td><code>PATCH GC/Update Submission</code></td>
+<td>Example body: <code>state</code> <code>"submitted"</code>, <code>grade_comment</code>, <code>grade_points</code> <code>80</code>, <code>grade</code> <code>"B"</code>. Expect <code>200</code>; the updated score appears in the LMS for one student.</td>
+</tr>
+<tr>
+<td>5. Delete the assignment</td>
+<td><code>DEL GC/Delete Assignment</code></td>
+<td>Expect <code>200</code>; confirm deletion in the LMS. Done to leave the demo environment clean.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Checking work in the LMS:</strong> for Google Classroom, Canvas, and Schoology, log in as a demo teacher (and as a student after creating a submission). Request end-user test credentials from integrations@clever.com.</li>
+</ul>
+<h2>LTI 1.3 SSO</h2>
+<h3>Overview (LTI 1.3 SSO)</h3>
+<ul>
+<li>The app can be integrated into a district's LMS as an LTI 1.3-compliant SSO link. "To get started, simply ensure you have a functioning Clever District SSO integration—we'll handle the rest!" See <a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a>.</li>
+<li>Supported LMSs: Canvas and Schoology only, as of 2026-11-05 (see <a href="#supported-lmss-as-of-2026-11-05">Supported LMSs</a>).</li>
+<li>District setup of LTI SSO in the LMS is described in a Help Center article linked from the page: https://support.clever.com/hc/s/articles/000001647?language=en_US</li>
+</ul>
+<h3>Launch data format (LTI 1.3 SSO)</h3>
+<ul>
+<li>LTI 1.3 launches use OpenID Connect and send the app a signed ID token in JWT format. The app "should validate the token and use the launch claims to identify the user and LMS context."</li>
+<li>The launch can include user identity, role, and context about where the launch originated in the LMS, such as course or section context.</li>
+<li>The certification pre-launch checklist says: "Validate signed LTI 1.3 launch tokens before using launch claims."</li>
+</ul>
+<h3>Course-level routing (LTI 1.3 SSO; Testing and End-User Behavior)</h3>
+<ul>
+<li>Launches are context-aware. When a user launches from a course, the app should use the launch context to map that LMS course or section to the corresponding course, class, or section in the app.</li>
+<li>If a mapping exists, route the user directly into that course-level view.</li>
+<li>If the app cannot map the launch context, show a setup or matching flow "instead of asking the user to choose from an unrelated list of courses" (LTI 1.3 SSO).</li>
+<li><strong>Launch context is not Deep Linking.</strong> Deep Linking is a separate LTI workflow for selecting or embedding specific content, resources, or assignments. "Do not rely on Deep Linking behavior unless Clever has explicitly confirmed that it is supported for your LMS Connect implementation" (LTI 1.3 SSO).</li>
+</ul>
+<h3>Testing in development (Testing and End-User Behavior)</h3>
+<ul>
+<li>Partners onboarding with LMS Connect can request to have the app added as an LTI 1.3 SSO app. If no SSO app for the account appears in the left navigation bar of the test users, contact the Clever technical point of contact.</li>
+<li>Development testing is only supported for Canvas and Schoology ("at the time of writing").</li>
+<li>Extra steps may be needed depending on the LMS and test user:</li>
+<li><strong>Schoology:</strong> may prompt for authentication; enter the user credentials again to authorize the LTI connection.</li>
+<li><strong>Canvas:</strong> may prompt to authorize the connection.</li>
+</ul>
+<h3>End-user behavior (Testing and End-User Behavior)</h3>
+<ul>
+<li>The LTI 1.3 SSO is "fully LTI 1.3 compliant and built on top of Clever's existing SSO infrastructure."</li>
+<li>Users select the app in their LMS (e.g., Canvas or Schoology). The LMS initiates an LTI 1.3 launch using OpenID Connect, and Clever handles authentication using the user's existing Clever identity.</li>
+<li>The launch arrives as a signed JWT ID token with the user's role and course or section context.</li>
+</ul>
+<h2>Testing (Testing Your LMS Connect Integration)</h2>
+<h3>Before you start</h3>
+<ol>
+<li>Connect a district to Clever Secure Sync and Clever LMS Connect.</li>
+<li>Get a district-app bearer token for the district.</li>
+<li>Open the LMS Connect Postman Collection: https://www.postman.com/clever-pe/developer-collections/collection/3kyuivw/lms-connect-v3-1</li>
+<li>Read the LMS Connect Overview and the Gradebook Sync Beginner's Guide.</li>
+<li>Keep the API Reference open for LMS-specific field behavior.</li>
+</ol>
+<h3>Required setup checks</h3>
+<ol>
+<li>Use a district where LMS Connect is already configured.</li>
+<li>Confirm the sections and users to be tested are matched in the LMS.</li>
+<li>If the app has LMS-specific district fields enabled, call <code>GET /districts/{id}</code> and confirm the district is ready for LMS Connect testing.</li>
+<li>If using the Postman demo environment, select the provided development environment before sending requests.</li>
+</ol>
+<h3>What to verify</h3>
+<p>The app can create an assignment in a synced section; update it; retrieve it and its submissions; update a submission with the fields the LMS supports; and delete the assignment. The expected result should appear in both the Clever API response and the LMS UI. LTI 1.3 SSO, if being certified, is tested separately.</p>
+<h3>Core test flow (run in order)</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Call</th>
+<th>Verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Create assignment</td>
+<td><code>POST /sections/{section_id}/assignments</code></td>
+<td><code>200</code>; response has an assignment <code>id</code>; assignment appears in the LMS for the section. Save the <code>id</code>.</td>
+</tr>
+<tr>
+<td>2. Update assignment</td>
+<td><code>PATCH /sections/{section_id}/assignments/{assignment_id}</code> (e.g., <code>title</code>, <code>description</code>, <code>due_date</code>, <code>points_possible</code>)</td>
+<td><code>200</code>; response and LMS UI show the updated values.</td>
+</tr>
+<tr>
+<td>3. Retrieve submissions</td>
+<td><code>GET /sections/{section_id}/assignments/{assignment_id}/submissions</code></td>
+<td><code>200</code>; one submission record per applicable student; each has <code>user_id</code>; records have no <code>id</code>.</td>
+</tr>
+<tr>
+<td>4. Update a submission</td>
+<td><code>PATCH /sections/{section_id}/assignments/{assignment_id}/submissions/{user_id}</code> (e.g., <code>state</code>, <code>grade_points</code>, <code>grade</code>, <code>grade_comment</code>, <code>attachments</code>)</td>
+<td><code>200</code>; response reflects the update; grade, status, or comment appears in the LMS UI as expected.</td>
+</tr>
+<tr>
+<td>5. Delete assignment</td>
+<td><code>DELETE /sections/{section_id}/assignments/{assignment_id}</code></td>
+<td><code>200</code>; assignment no longer appears in the LMS UI.</td>
+</tr>
+<tr>
+<td>6. Record results</td>
+<td>—</td>
+<td>Which LMS was tested, which endpoints were exercised, and LMS-specific differences observed.</td>
+</tr>
+</tbody>
+</table>
+<p>For certification, include evidence of testing assignment creation, assignment updates, assignment deletion, submission updates, and optional LTI 1.3 SSO if supported.</p>
+<h3>LMS-specific testing notes</h3>
+<p>The Testing page lists these as "the most common issues to verify while testing." The full list is in the API Reference; see <a href="../reference/lms-connect-api.html">LMS Connect API</a>.</p>
+<ul>
+<li><strong>Canvas:</strong> <code>state</code> is ignored on assignment create and update. <code>submission_types</code> should be set on create so the Canvas UI does not appear blank for submissions. Submission <code>state</code> cannot be updated directly. Submissions cannot be updated when the assignment is in <code>draft</code> state.</li>
+<li><strong>Google Classroom:</strong> <code>due_date</code> is not required. Updating submission state from <code>created</code> requires an explicit <code>state</code> value. Updating submissions requires the GCRI integration. Updating assignment attachments is ignored.</li>
+<li><strong>Schoology:</strong> assignment writes require <code>term_id</code>. Submission testing requires LTI 1.3 SSO and a successful LTI session. For writes, attachments must use <code>type: "text"</code> with a <code>text</code> field. Submissions can fail to appear in Schoology if the assignment has no <code>grading_category</code> set by the teacher in the UI.</li>
+</ul>
+<h2>Certification (Clever LMS Connect Certification Guide)</h2>
+<p>The guide's "Checklist" section opens: "Ensure your integration meets the requirements listed below." It contains two lists, kept separate here.</p>
+<p><strong>Pre-launch checklist:</strong></p>
+<ul>
+<li>Confirm <code>lms_state</code> shows that LMS matching is complete before writing assignments or submissions.</li>
+<li>Use the district-app token and API v3.1 for LMS Connect requests.</li>
+<li>Store assignment IDs when assignments are created.</li>
+<li>Set 15–60 second timeouts for assignment and submission writes.</li>
+<li>Follow grade-passback pagination links within two hours.</li>
+<li>Test provider-specific requirements for every LMS you support.</li>
+<li>Validate signed LTI 1.3 launch tokens before using launch claims.</li>
+</ul>
+<p><strong>Integration Requirements:</strong></p>
+<ul>
+<li>Assignment creation</li>
+<li>Assignment updates</li>
+<li>Assignment deletion</li>
+<li>Submission updates (including the states <code>"created"</code>, <code>"submitted"</code>, <code>"returned"</code>, <code>"reclaimed"</code>)</li>
+<li>(Optional) LTI support</li>
+</ul>
+<p><strong>Timing and process:</strong></p>
+<ul>
+<li>Build time "varies depending on your business needs, data model, and technical constraints. We typically allow 1 - 2 weeks to complete the certification after submission."</li>
+<li>Process: build integration; submit for certification; Partner Engineering review against the certification requirements; results and recommended next steps by email, with a call scheduled if needed.</li>
+<li>Certification form: ask the Application Success Manager if the link was not received during the onboarding call.</li>
+<li>See also <a href="certification.html">Certification and Going Live</a>.</li>
+</ul>
+<h2>Documentation conflicts (as of 2026-11-05)</h2>
+<p>Each item states what each page says.</p>
+<ul>
+<li><strong>Secure Sync prerequisite.</strong> The Overview, Core Concepts, Beginner's Guide, both LTI pages, Testing, Certification Guide, and API Reference carry the banner "This product is only available to existing Secure Sync partners." The Quickstart has no such banner and lists a Secure Sync integration as a prerequisite it "highly recommend[s]."</li>
+<li><strong>Creating submissions and passing grades.</strong> The Quickstart (Step 5) says to create a submission with <code>POST /v3.1/sections/{section_id}/assignments/{assignment_id}/submissions</code> and include a <code>score</code> field. The API Reference lists no POST submissions endpoint and no <code>score</code> field; it lists <code>PATCH .../submissions/{user_id}</code>. The Beginner's Guide says each enrolled student has a submission record auto-generated when the assignment is created; the Beginner's Guide and Testing page update submissions with <code>PATCH</code>, using <code>grade_points</code> and <code>grade</code>.</li>
+<li><strong>Assignment <code>state</code> value.</strong> The Quickstart's create example sends <code>"state": "published"</code>. The API Reference's Assignment schema lists <code>state</code> values <code>"draft"</code>, <code>"scheduled"</code>, <code>"open"</code>, <code>"locked"</code>.</li>
+<li><strong>Section readiness field.</strong> The Quickstart says to check <code>synced_in_lms</code> on <code>GET /v3.1/sections/&lt;id&gt;</code> and does not mention enabling it. The API Reference places <code>synced_in_lms</code> inside an <code>lms_status</code> object and says these LMS-specific fields are enabled on request via the Help Center.</li>
+<li><strong><code>lms_state</code> values (docs vs. spec).</strong> The API Reference lists <code>success</code>, <code>matching_in_progress</code>, <code>disconnected</code>, <code>error</code>, <code>""</code>. The OpenAPI spec (<code>full-v3.yml</code>, <code>v3.1.yml</code>) lists seven, adding <code>initial_sync_processing</code> and <code>pending_authorization</code>. See <a href="../reference/data-model.html">Clever Data Model</a>.</li>
+<li><strong>Submission <code>id</code>.</strong> The API Reference's callout says the <code>GET .../submissions</code> endpoint does not return a submission <code>id</code>. The same page's Submission object schema lists <code>id</code> (String, UUID, "UUID for submission. Used in API calls.", guaranteed), and its sample responses for View Submissions, Get Submission, and Update Submission include an <code>id</code>.</li>
+<li><strong>Rate limit (as of 2026-12-15).</strong> Core Concepts (updated 2026-09-16) says the Grade Passback API has "the same rate limits as the Clever data API, 1200 requests per minute per Bearer token." Its description in <code>llms.txt</code> says "the 1,800 requests/minute rate limit for Grade Passback."</li>
+<li><strong>Broken and legacy links.</strong> The first two items were recorded as 404 on 2026-11-05. As of 2026-12-15 their <code>.md</code> versions return an error, but the HTML URLs load older pages not listed in <code>llms.txt</code>. The <code>null/null</code> links still fail.</li>
+<li><code>/docs/district-getting-started</code> ("this documentation" for Secure Sync), linked from the Secure Sync banner on the Overview, Core Concepts, Beginner's Guide, LTI 1.3 SSO, Testing and End-User Behavior, Testing, Certification Guide, and API Reference pages.</li>
+<li><code>/docs/district-sso</code> ("Clever District SSO"), linked from the LTI 1.3 SSO page.</li>
+<li>The Quickstart's table of contents links to <code>https://dev.clever.com/null/null#...</code> anchors (still failing as of 2026-12-15).</li>
+<li><strong>Empty or placeholder links (not 404s).</strong> The Quickstart's LTI 1.3 Launch feature links "this Help Center article" with an empty URL. The Beginner's Guide links "data model" and "this section" to <code>#</code>, and its Canvas student-view image is the text "[Insert Image Here]".</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="../reference/lms-connect-api.html">LMS Connect API</a> — endpoint fields, LMS provider differences, errors, Schoology submissions</li>
+<li><a href="secure-sync.html">Clever Secure Sync</a></li>
+<li><a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a></li>
+<li><a href="app-partner-onboarding.html">App Partner Onboarding</a> and <a href="certification.html">Certification and Going Live</a></li>
+<li><a href="../reference/data-model.html">Clever Data Model</a></li>
+<li><a href="../reference/api-v3-upgrade.html">API v3 Upgrade</a></li>
+<li><a href="../reference/glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (all read 2026-11-05; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>Clever LMS Connect - Overview — https://dev.clever.com/docs/lms-connect-overview (updated 2026-04-02)</li>
+<li>Clever LMS Connect Quickstart Guide — https://dev.clever.com/docs/clever-lms-connect (updated 2026-03-26)</li>
+<li>Clever LMS Connect - Core Concepts — https://dev.clever.com/docs/core-concepts (updated 2026-09-16)</li>
+<li>Clever LMS Connect - Gradebook Sync Beginner's Guide — https://dev.clever.com/docs/lms-connect-beginners-guide (updated 2026-08-10)</li>
+<li>Clever LMS Connect - LTI 1.3 SSO — https://dev.clever.com/docs/lms-connect-lti-13-sso (updated 2026-05-08)</li>
+<li>LTI 1.3 SSO - Testing and End-User Behavior — https://dev.clever.com/docs/lti-13-sso-setup-and-end-user-behavior (updated 2026-05-08)</li>
+<li>Testing Your LMS Connect Integration — https://dev.clever.com/docs/testing-your-lms-connect-integration (updated 2026-09-08)</li>
+<li>Clever LMS Connect Certification Guide — https://dev.clever.com/docs/lms-connect-certification-guide (updated 2026-09-14)</li>
+<li>Clever LMS Connect - API Reference — https://dev.clever.com/docs/api-reference (updated 2026-08-10) (cited for <code>lms_state</code>, LMS-specific fields, endpoint list, and conflict checks)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

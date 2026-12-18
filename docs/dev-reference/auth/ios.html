@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Clever SSO on iOS and iPadOS | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Clever SSO on iOS and iPadOS</h1>
+<p>As of 2026-11-05. Core content comes from the four dev.clever.com iOS pages listed under Sources, each read 2026-11-05. Page <code>updatedAt</code> dates are in Sources. Docs change; re-check before relying on a detail.</p>
+<p>For the OAuth/OIDC flow itself, see <a href="clever-oidc-sso.html">Clever SSO / OIDC</a>.</p>
+<h2>Which page covers what (iOS Support)</h2>
+<ul>
+<li>Broad overview of iOS SSO behavior: SSO on iOS/iPadOS.</li>
+<li>Building a native iOS app: iOS/iPadOS - Native Apps.</li>
+<li>Updating an older native Log in with Clever implementation: Log in with Clever ("LIWC") iOS Update.</li>
+</ul>
+<h2>How Clever login behaves on iOS and iPadOS</h2>
+<h3>The Clever iOS app (SSO on iOS/iPadOS)</h3>
+<ul>
+<li>"The Clever iOS app is primarily used for authentication with a Clever Badge. It does not include the iOS Clever Portal experience."</li>
+<li>"If a user is not signing in with a Clever Badge, they are redirected to Safari to authenticate into the Clever Portal with their identity provider, such as Google, Azure, or Clever."</li>
+<li>After the user signs in to the Clever Portal and selects the app:</li>
+<li>if the app's redirect URL is registered as a Universal Link, iOS opens the native app</li>
+<li>if not, the user is sent to the app's web experience in the browser</li>
+<li>Requirements of the <a href="https://apps.apple.com/us/app/clever/id1134186971">Clever iOS application</a> (as of 2026-11-05): iOS 12.0 or later; iPadOS 12.0 or later.</li>
+<li>"The Clever iOS app is not required for SSO on iOS devices. It is primarily used to support Clever Badges."</li>
+<li>End-user detail is on the Help Center article "For Clever Admins: iOS devices &amp; the Clever app" (linked from the page).</li>
+</ul>
+<h3>How users reach an app (iOS Support)</h3>
+<p>The page says users can reach an app "in a few different ways depending on whether they are using the Clever app, the Clever Portal, or Clever Badge login."</p>
+<ul>
+<li><strong>Universal Links:</strong> "Universal Links are the recommended way to connect Clever login to your native iOS app." "When a user selects your app from the Clever Portal in Safari or from the Clever app, iOS can recognize the link as one your app handles and open your native application directly." User experience: "a direct transition from Clever to your native app" (iOS Support).</li>
+<li><strong>Clever app-to-app behavior:</strong> "Many students use the Clever iOS app as their starting point." When a user taps the app inside the Clever app:</li>
+<li>if the native app is installed, "Clever can hand the user off to that app"</li>
+<li>if it is not installed, "Clever can send the user to the App Store or open your web experience in an embedded browser"</li>
+<li><strong>Clever Badge secondary login:</strong> a student scans their Clever Badge with the iPad camera and signs in to the Clever app. Once authenticated there, "they can launch integrated learning apps on that device without entering another username and password."</li>
+</ul>
+<h2>Implementation patterns (SSO on iOS/iPadOS)</h2>
+<table>
+<thead>
+<tr>
+<th>App situation</th>
+<th>What the page says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native iOS app</td>
+<td>Use Universal Links. "This is the recommended implementation pattern for native iOS apps." Details: iOS/iPadOS - Native Apps.</td>
+</tr>
+<tr>
+<td>No native app, supports mobile browsers</td>
+<td>"You do not need additional iOS-specific app handling." Make the primary redirect URL mobile-friendly, or detect iOS devices and redirect users to a mobile-optimized experience.</td>
+</tr>
+<tr>
+<td>Does not support iOS users</td>
+<td>Contact Clever Support through the Help Center chat "so Clever can disable logins from the iOS application for your integration." Also make the primary redirect URL detect iOS devices and show a page explaining iOS is not supported. "This helps route users who try to sign in from mobile web."</td>
+</tr>
+</tbody>
+</table>
+<h2>Key integration principles (iOS Support)</h2>
+<p>The page says that "No matter how users arrive at your app, your iOS integration should follow these principles":</p>
+<ul>
+<li><strong>Use <code>ASWebAuthenticationSession</code>.</strong> "Apple recommends this framework for OAuth and OIDC login flows. It helps share the user's session securely between Safari and your app."</li>
+<li><strong>Support the "Back to Clever" breadcrumb.</strong> iOS shows a system navigation link in the top-left corner so users can return to the Clever app. "Make sure your UI does not block or hide it."</li>
+<li><strong>Provide a web fallback.</strong> "If a user does not have your native app installed, route them to a mobile-friendly web experience when possible."</li>
+</ul>
+<h2>Native apps with Universal Links (iOS/iPadOS - Native Apps)</h2>
+<ul>
+<li>"If you have a native iOS app, use Universal Links for Clever SSO."</li>
+<li>Universal Links let iOS open the native app when a user navigates to one of the app's URLs on a mobile device. "If your app is not installed, iOS opens that URL in the browser instead."</li>
+<li>Setup: "register your domain in your app entitlements and host the required JSON verification file on that domain." iOS Support describes the same setup as hosting an Apple App Site Association (AASA) file on your domain and configuring <strong>Associated Domains</strong> in Xcode.</li>
+<li><strong>Custom URL schemes are not recommended.</strong> "If your app uses custom URL schemes to launch on iOS, update your implementation to use Universal Links instead."</li>
+</ul>
+<h3>SSO from the Clever Portal</h3>
+<ol>
+<li>The user selects the app icon in the Clever Portal.</li>
+<li>Clever redirects the user to the app's primary redirect URL with the standard authentication parameters.</li>
+<li>Because the redirect URL is registered as a Universal Link, iOS opens the native app and passes the authorization code to it.</li>
+<li>The native app sends the authorization code to the app's server.</li>
+<li>The server exchanges the code for a token and determines which account to sign in.</li>
+<li>The server returns the information the app needs to start an authenticated session.</li>
+</ol>
+<h3>SSO from a Log in with Clever button</h3>
+<ol>
+<li>The user selects "Log in with Clever" on the app's login page.</li>
+<li>The app opens "a browser-based authentication session, such as <code>ASWebAuthenticationSession</code>," to start the Clever authentication flow. <code>[UNVERIFIED]</code>: LIWC iOS Update says an embedded web view; see Documentation conflicts.</li>
+<li>After authentication, Clever redirects the user to a URL registered as a Universal Link.</li>
+<li>The native app receives the authorization code from that redirect.</li>
+<li>The native app sends the code to the app's server.</li>
+<li>The server exchanges the code for a token, identifies the correct user account, and returns the session information the app needs.</li>
+</ol>
+<h2>Callback handoff issues (iOS/iPadOS - Native Apps)</h2>
+<ul>
+<li>"When your redirect URL is also a Universal Link, Safari can continue loading the callback URL before iOS finishes handing the user off to your app. In some implementations, both Safari and the native app then send the same authorization code to your backend."</li>
+<li>"Clever authorization codes are single-use. If your backend exchanges the same code twice, the first request succeeds and the second can fail with <code>invalid_grant</code>."</li>
+<li>Symptoms listed:</li>
+<li>intermittent native login failures</li>
+<li>the native app opening without an authenticated session</li>
+<li>several-second delays during the Safari-to-app handoff</li>
+<li>To avoid this, the page lists:
+  1. Make authorization code processing single-consumer on your backend.
+  2. Deduplicate callback requests by authorization code for a short time window.
+  3. Do not treat a second callback for the same code as a new login attempt.
+  4. Log duplicate callback requests so you can diagnose iOS handoff issues.</li>
+</ul>
+<h2>Deprecated Clever iOS SDK and the LIWC update (Log in with Clever ("LIWC") iOS Update)</h2>
+<h3>What changed</h3>
+<ul>
+<li>"Clever updated the recommended Log in with Clever flow for native iOS applications."</li>
+<li>The previous iOS SDK "provided a Clever-designed login button and a login manager for starting the Clever login flow inside a native iOS app."</li>
+<li>"That SDK no longer uses an Apple-supported authentication path, which can cause App Store review rejection."</li>
+<li>"The Clever iOS SDK is deprecated." iOS/iPadOS - Native Apps adds that it "is not required to implement Log in with Clever in a native iOS app" and that the original SDK flow "is deprecated in response to Apple's authentication guidance."</li>
+<li>The new flow "also addresses the long-standing issue where apps using the SDK could run into problems when students authenticated through Clever Badge login."</li>
+</ul>
+<h3>What to use now</h3>
+<ul>
+<li>a manually implemented <strong>Log in with Clever</strong> button</li>
+<li>an embedded web view to start the Clever OAuth flow (<code>[UNVERIFIED]</code>: other iOS pages say <code>ASWebAuthenticationSession</code>; see Documentation conflicts)</li>
+<li>Universal Links to return the user to the app after authentication</li>
+</ul>
+<p>"Once you move to this flow, the SDK is no longer required."</p>
+<h3>Steps</h3>
+<ol>
+<li>Update the "Log in with Clever" button so it opens an embedded web view that starts the Clever OAuth flow. (<code>[UNVERIFIED]</code>; see Documentation conflicts.)</li>
+<li>Make sure the flow redirects to a URL registered with Apple as a Universal Link.</li>
+<li>Use the same Clever OAuth request pattern documented in OAuth Implementation, "SSO using a Log in with Clever button."</li>
+<li>After Clever redirects back to the app, use the authorization code passed through the app's URL handling flow to continue sign-in.</li>
+</ol>
+<h3>Who must update, timing, and sessions (Overview and FAQs)</h3>
+<ul>
+<li><strong>Who must update:</strong> "If your app still uses the old Clever iOS SDK or CocoaPod-based login flow, update it before your next App Store review." Apps without a native iOS integration "do not need to make this change."</li>
+<li><strong>Timing:</strong> "Make this update before the next time you resubmit your native iOS app for Apple App Store review."</li>
+<li><strong>SDK:</strong> "Do I still need the Clever iOS SDK?" "No. Remove the SDK as part of this update."</li>
+<li><strong>Session persistence:</strong></li>
+<li>Sign-in with username and password inside the embedded web view: "the session persists only in that web view."</li>
+<li>Sign-in through the Clever app ("common in Clever Badge flows"): "the session persists in Safari but not in your application's embedded web view."</li>
+</ul>
+<h2>Documentation conflicts (as of 2026-11-05)</h2>
+<ul>
+<li><strong>How the LIWC button starts authentication.</strong> LIWC iOS Update says to open "an embedded web view" to start the Clever OAuth flow. iOS/iPadOS - Native Apps says to open "a browser-based authentication session, such as <code>ASWebAuthenticationSession</code>." iOS Support says to use <code>ASWebAuthenticationSession</code>, which "helps share the user's session securely between Safari and your app." LIWC iOS Update's FAQ says a username-and-password session in the embedded web view "persists only in that web view."</li>
+<li><strong>Selecting apps inside the Clever app.</strong> SSO on iOS/iPadOS says the Clever iOS app "does not include the iOS Clever Portal experience," is "primarily used for authentication with a Clever Badge," and that users not signing in with a Clever Badge are redirected to Safari for the Clever Portal. iOS Support describes users selecting an app "from the Clever app" and tapping an app "inside the Clever app." The pages may be describing different paths (Badge vs. non-Badge users); neither page says so. <code>[UNVERIFIED]</code>.</li>
+<li><strong>No broken links.</strong> All <code>dev.clever.com/docs</code> links in these four pages returned 200 on 2026-11-05 (<code>/docs/ios</code>, <code>/docs/il-native-ios</code>, <code>/docs/liwc-ios-update</code>, <code>/docs/oauth-implementation</code>).</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="clever-oidc-sso.html">Clever SSO / OIDC</a> (authorization code lifetime and single use, <code>invalid_grant</code>)</li>
+<li><a href="oauth-walkthrough.html">Clever OAuth walkthrough</a></li>
+<li><a href="../products/app-partner-onboarding.html#sso-testing-testing-your-sso-integration">App Partner Onboarding</a> (native iOS testing steps)</li>
+<li><a href="../products/certification.html">Certification and Going Live</a></li>
+<li><a href="../reference/glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (all read 2026-11-05; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>iOS Support — https://dev.clever.com/docs/ios-support (updated 2026-04-02)</li>
+<li>SSO on iOS/iPadOS — https://dev.clever.com/docs/ios (updated 2026-04-02)</li>
+<li>iOS/iPadOS - Native Apps — https://dev.clever.com/docs/il-native-ios (updated 2026-04-28)</li>
+<li>Log in with Clever ("LIWC") iOS Update — https://dev.clever.com/docs/liwc-ios-update (updated 2026-04-02)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

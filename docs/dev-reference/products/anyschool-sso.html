@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>AnySchool SSO | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>AnySchool SSO</h1>
+<p>As of 2026-10-22, with updates on 2026-12-15 where marked. Core content comes from the Clever AnySchool Quickstart Guide (updated 2026-09-14; re-read 2026-12-15, unchanged). The dev docs cover only the optional SSO step in AnySchool setup. Per-provider admin steps come from the Help Center (read 2026-12-15) because the dev docs are silent on them. Docs change; re-check before relying on a detail.</p>
+<h2>SSO in AnySchool setup (Quickstart)</h2>
+<ul>
+<li>In the district administrator's AnySchool setup, step 4 is "Optionally select an SSO provider." The SSO provider is selected separately from the roster data source.</li>
+<li>Available providers include: Google, Canvas, ClassLink, Microsoft Entra, Microsoft ADFS, RapidID, Okta.</li>
+<li>If the district uses ClassLink for roster data, it selects ClassLink as the roster data source and configures the ClassLink connection (see <a href="anyschool.html#data-source-requirements">AnySchool</a>).</li>
+<li>For identity providers outside this list, the district contacts the application partner's support team.</li>
+<li>More setup guidance: Help Center article 000001726 (read 2026-12-15; see <a href="anyschool.html#district-setup-details-help-center-read-2026-12-15">AnySchool</a>).</li>
+<li>How an app receives identity from Clever (OAuth/OIDC) is covered on <a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a>.</li>
+</ul>
+<h2>Admin SSO steps by provider (Help Center, read 2026-12-15)</h2>
+<p>Source: Help Center "Set up SSO for AnySchool" (article 000001761, https://support.clever.com/hc/s/articles/000001761). The article is for administrators on the Set up SSO step. During setup the administrator copies and pastes metadata URLs between the Set up SSO screen and the SSO provider. Some steps mention an Instant Login Link, which "lets you add a direct login button or link to your SSO portal, school website, or Learning Management System (LMS)."</p>
+<ul>
+<li><strong>ClassLink:</strong> copy the SAML metadata URL into ClassLink LaunchPad. In Attribute Mapping, choose the attribute the application will use to match people; the article recommends Email. For email, type the attribute name <code>clever.any.email</code> "exactly as shown: all lowercase, with no brackets and no quotes," and leave the dropdown next to it at <strong>No Transformations</strong>. Then paste ClassLink's metadata URL into the Set up SSO screen. Copying the Instant Login Link is optional.</li>
+<li><strong>Google:</strong> in Google Admin console, add Clever as a trusted app. Optionally paste the Google Workspace domain to restrict logins to it.</li>
+<li><strong>Okta:</strong> paste Okta's IdP metadata URL on the Set up SSO screen; it is used to generate the school organization's SP metadata. Open the SP metadata XML (at the SAML metadata URL shown on the screen) and copy the ACS URL and Entity ID by hand into the Okta SAML app, because "Okta doesn't support a direct metadata upload here." Save the signing certificate from the SP metadata as a <code>.crt</code> file and upload it in Okta; the article says this "unlocks Single Logout (SLO), which is required." In the app's Sign On tab, add an attribute statement mapping <code>clever.any.email</code> to <code>user.profile.email</code>. The article warns: "Without it, logins fail silently with a no matching account error, even with a valid signed assertion."</li>
+<li><strong>Canvas:</strong> in Admin &gt; Developer Keys, create a Developer Key with the URI <code>https://clever.com/oauth/canvas/callback</code>, uncheck Enforce Scopes, turn the State toggle on, then paste the Canvas Instance URL, Client ID, and Client Secret into the Set up SSO screen.</li>
+<li><strong>RapidID, Microsoft Entra, Microsoft ADFS:</strong> the three share the same steps: copy the SAML metadata URL into the provider, copy the provider's metadata URL back into the Set up SSO screen. The article lists no attribute-mapping step for these three.</li>
+</ul>
+<h2>Documentation conflicts (as of 2026-12-15)</h2>
+<ul>
+<li><strong>Single Logout (SLO).</strong> The Help Center Okta steps (000001761) say that uploading the signing certificate "unlocks Single Logout (SLO), which is required." Clever Single Sign-On - Best Practices &amp; Edge Cases (updated 2026-09-14) says "Clever does not support SLO." The two may describe different contexts (the district's IdP connection vs. an app's logout from Clever); neither page says so. <code>[UNVERIFIED]</code>;</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="anyschool.html">AnySchool (Rostering)</a></li>
+<li><a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a></li>
+<li><a href="../reference/glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong></p>
+<ul>
+<li>Clever AnySchool Quickstart Guide — https://dev.clever.com/docs/anyschool-rostering (updated 2026-09-14; read 2026-10-22 and 2026-12-15)</li>
+<li>Clever Single Sign-On - Best Practices &amp; Edge Cases — https://dev.clever.com/docs/best-practices-edge-cases (updated 2026-09-14; read 2026-12-15)</li>
+</ul>
+<p><strong>Help Center</strong></p>
+<ul>
+<li>"Set up SSO for AnySchool" (000001761) — https://support.clever.com/hc/s/articles/000001761 (read 2026-12-15, in a browser)</li>
+<li>"Set up your AnySchool connection" (000001726) — https://support.clever.com/hc/s/articles/000001726 (read 2026-12-15)</li>
+<li>"Identity Provider Options": https://support.clever.com/hc/s/articles/203166787 (not read)</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

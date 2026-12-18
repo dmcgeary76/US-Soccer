@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Clever Secure Sync (Rostering) | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Clever Secure Sync (Rostering)</h1>
+<p>As of 2026-10-22. All core content comes from the dev.clever.com pages listed under Sources, each read 2026-10-22. Page <code>updatedAt</code> dates are in Sources. Docs change; re-check before relying on a detail.</p>
+<h2>What it is</h2>
+<ul>
+<li>Secure Sync is Clever's rostering API. It lets an application read district data (students, teachers, sections, schools, and enrollments) in a standardized format (Quickstart).</li>
+<li>The Secure Sync Quickstart, Overview, and the other Secure Sync guides cited here carry the banner "Clever Complete Agreement Required." (What's New in API v3.1 and the v3.1 schema pointer page do not.)</li>
+<li>For accounts not on Clever, the docs point to AnySchool. See <a href="anyschool.html">AnySchool</a>.</li>
+</ul>
+<h2>Tokens and access</h2>
+<p>From the API Overview unless noted.</p>
+<ul>
+<li>Clever has two API token types: <strong>district-app tokens</strong> (district-authorized access) and <strong>SSO bearer tokens</strong> (user-authorized access).</li>
+<li>A district-app token is created each time a district authorizes the application. Example format: <code>7f76343d50b9e956138169e8cbb4630bb887b18</code>.</li>
+<li>SSO bearer tokens carry an <code>il</code> prefix (example: <code>il3jsfUI2131da2f</code>). Their data is scoped to the user who authorized the token and the data around that user. See <a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a>.</li>
+<li><strong>Tier access.</strong> The API Overview states: "If you are not a Secure Sync customer, district-app bearer tokens can only access <code>/districts/</code> and related endpoints. Access to other endpoints is only available with SSO bearer tokens." It also states: "Section data and Events can only be accessed with district-app bearer tokens that belong to Secure Sync customers."</li>
+<li>Some schema fields are not available when queried with SSO bearer tokens (API Overview).</li>
+</ul>
+<h3>Getting and storing district-app tokens (Secure Sync Overview)</h3>
+<ul>
+<li><strong>Manual:</strong> sign in to Clever, click a district, and copy the token from the district's overview.</li>
+<li><strong>Programmatic (Clever's recommended approach):</strong> call <code>GET https://clever.com/oauth/tokens</code> with the app's client ID and secret. It returns every token granted to the app. Add <code>?district=&lt;id&gt;</code> for one district.</li>
+<li>Store the district ID, the token, or both. Storing the district ID lets syncing continue if the token string changes, because <code>/oauth/tokens</code> always returns the active token.</li>
+<li>Do not store individual SSO bearer tokens. If the app's process depends on manually updating district tokens, note that during certification. If a token is compromised, Clever coordinates token rotation.</li>
+<li><strong>Sandbox token (Quickstart):</strong> App Dashboard &gt; Data Sources &gt; Sandbox District &gt; API Token. Copy the Bearer Token.</li>
+</ul>
+<h2>Endpoints</h2>
+<ul>
+<li><strong>Core endpoints (Quickstart):</strong> <code>/v3.0/schools</code>, <code>/v3.0/users</code>, <code>/v3.0/sections</code>, <code>/v3.0/courses</code>. District details: <code>/v3.0/districts</code>. Filter users by role, e.g., <code>/v3.0/users?role=student</code>.</li>
+<li><strong>District vs. school level (Initializing and Syncing Data):</strong> pull at the district level with <code>/users</code>, or iterate schools with <code>/schools/{id}/users</code>. The school-level call includes every student and teacher with enrollments at that school, even if it is not their primary school. Add <code>primary=true</code> to return only primary-school users.</li>
+<li><strong>Role-specific calls</strong> return multi-role users more than once (e.g., a staff member who is also a teacher).</li>
+<li><strong>Contacts:</strong> <code>/users?role=contact</code>.</li>
+<li><strong>Courses</strong> do not list related section IDs. Use <code>/courses/{id}/sections</code>, or sync courses first and link via the course ID on each section.</li>
+<li><strong>Student-teacher associations without sections (Initializing and Syncing Data):</strong> <code>GET /users/{id}/myteachers</code> and <code>GET /users/{id}/mystudents</code>. The Edge Cases page states that sections are the only way student and teacher associations are described in Clever; see Documentation conflicts.</li>
+<li><strong>Data Access tab:</strong> disabling a role the app does not need (e.g., contacts) omits those records from all <code>/users</code> calls.</li>
+</ul>
+<h2>Pagination and response limits (Pagination and Response Limits)</h2>
+<ul>
+<li>Default page size is 100 records. Set <code>limit</code> to change it; the maximum is 10,000 per page.</li>
+<li>Follow the <code>rel: "next"</code> link in the <code>links</code> array. The Quickstart says to always use the exact URI given, not to construct pagination queries by hand.</li>
+<li>Pagination is range-based (<code>starting_after</code>). Records are returned in ascending ID order, based on create time. A response may also include a <code>prev</code> link; the page's example shows it using <code>ending_before</code>.</li>
+<li>A <code>starting_after</code> query may include a <code>prev</code> link even when there are no previous results, and an <code>ending_before</code> query may include a <code>next</code> link when there are no more results. Following either returns an empty data array.</li>
+<li>Pagination and <code>limit</code> do not work with user tokens from the SSO flow. They work only with district bearer tokens provided through a Secure Sync subscription.</li>
+</ul>
+<h2>Identifiers and data quality</h2>
+<ul>
+<li><strong>Use the Clever ID as the primary identifier.</strong> Clever does not verify user email addresses, some users have no email, and district-managed identifiers such as SIS IDs are unique only within a district (Initializing and Syncing Data). The Certification Guide requires the Clever ID as the primary identifier for all data types.</li>
+</ul>
+<h3>Why use Clever ID as the primary identifier (Initializing and Syncing Data, updated 2026-10-27)</h3>
+<p>Use the Clever ID (<code>id</code>) as the primary identifier (the key used to recognize the same record across syncs) for every user and record synced from Clever. Store email, username, and SIS ID as attributes, not as the identifiers that decide whether an incoming record belongs to an already-linked account. The page's reasons:</p>
+<ul>
+<li><strong>Keep updates tied to the existing record.</strong> Names, emails, and usernames can change (corrections, name changes, domain migrations). Matching on the Clever ID makes attribute changes update the existing record instead of creating a duplicate. SIS switches and district mergers can also change source identifiers; the page says to review the ID-change exceptions rather than assume the Clever ID always survives those changes.</li>
+<li><strong>Prevent account mix-ups when districts reuse identifiers.</strong> Districts sometimes assign a former user's email or username to someone new. Clever IDs are not reassigned to another person.</li>
+<li><strong>Handle missing attributes.</strong> Every record from Clever has a Clever ID. Email can be missing, blank, or invalid, and Clever does not verify user email addresses. SIS IDs are scoped to a district, not globally unique across Clever.</li>
+<li><strong>Connect login to rostering.</strong> The same Clever User ID identifies a user in SSO and roster data; use it to match the user who logs in to the account provisioned through Secure Sync.</li>
+<li><strong>Manage the account lifecycle.</strong> When Clever deletes or unshares a record, use its stored Clever ID to identify the account to deactivate or archive, and restore it if the same Clever ID reappears.</li>
+<li><strong>Protect users and reduce support work.</strong> Matching on changing or reused attributes can cause duplicate accounts, lost access to work, and incorrect account access.</li>
+</ul>
+<p><strong>Match on Clever ID first:</strong></p>
+<ol>
+<li>Store the Clever ID when you create a synced record or link Clever data to an existing record.</li>
+<li>Use that stored ID for subsequent sync updates and, for users, login matching.</li>
+<li>Treat other fields as attributes to update when they change in Clever. Do not rematch an already-linked account by email, username, or SIS ID.</li>
+</ol>
+<p>To connect existing accounts that do not yet have Clever IDs, use the initial record-matching guidance (see Onboarding and matching). Review uncertain matches before storing the Clever ID, then use it for ongoing matching.</p>
+<p><strong>Records that receive a new Clever ID:</strong> a Clever ID identifies a record but does not guarantee a person keeps the same ID through every deletion or source-system change.</p>
+<ul>
+<li>In rare cases, a user removed from Clever for 300+ days, or whose <code>sis_id</code> changes, receives a new Clever User ID; treat that user as a new Clever user.</li>
+<li>For contacts without a populated <code>sis_id</code>, changing contact data such as name, email, or phone number deletes the old record and creates a new one with a new Clever ID.</li>
+<li>The page states these exceptions do not make email or SIS ID suitable primary identifiers.</li>
+<li><strong>Permissive schema (Initializing and Syncing Data).</strong> Clever has very few required fields (generally a name, a Clever ID, and a unique identifier). Clever accepts incomplete records and flags them as Data Warnings rather than rejecting them.</li>
+<li>Clever represents district data as it exists in the SIS. The docs say never to assume anything about fields not specified in the Clever schema.</li>
+<li>If an app has data requirements and has told its Account Manager or Clever Support, Clever can add them as data warnings or data requirements for the app. The Clever Dashboard's "Data Warnings" link shows district data that does not meet them (Troubleshooting). The Edge Cases page also says to contact Clever Support to create Data Warnings if an integration cannot handle any of the listed edge cases.</li>
+<li><strong>Strings (Edge Cases):</strong> no maximum length (255 characters is the recommended safe limit if a length must be set); all UTF-8 characters are supported. Email format is not normalized; an email may be missing the <code>@</code>.</li>
+<li><strong>Invalid, duplicate, or over-length values (Initializing and Syncing Data):</strong> tell Clever so it can flag them as data warnings. Best practice is to log an entry, and wherever possible transform, ignore, or truncate the string, or substitute a temporary filler value.</li>
+</ul>
+<h2>Sensitive and v3.1 student fields</h2>
+<ul>
+<li><code>iep_status</code>, <code>ell_status</code>, and <code>frl_status</code> are opt-in for both the district and the app. By default, the app does not receive sensitive student fields unless it indicates they are necessary in the Data Access tab in Settings (Initializing and Syncing Data). That page also says API v3.1 adds student demographic fields and values for Secure Sync integrations.</li>
+<li>What's New in API v3.1 lists the student demographic updates:</li>
+<li>CEDS-aligned gifted, Section 504, and disability fields</li>
+<li><code>roles.student.home_language_code</code>, aligned to a subset of ISO 639-3</li>
+<li><code>roles.student.frl_status</code> expanded to also support <code>"Other"</code></li>
+<li>v3.1 contains only non-breaking changes. For v3.1 access, contact the Application Success Manager or Partner Engineering at integrations@clever.com.</li>
+<li>The canonical field reference is the API v3.1 Updates page; field lists and values are on <a href="../reference/data-model.html">Clever Data Model</a>.</li>
+</ul>
+<h2>Data model behavior</h2>
+<h3>Districts and schools</h3>
+<ul>
+<li>The district is the top-level object. A single school that signs up still has a district object (Edge Cases).</li>
+</ul>
+<h3>Users</h3>
+<ul>
+<li>Students can be in many sections, in no sections, and in sections at multiple schools. The same holds for teachers. Sections may include students and teachers not associated with a user's primary school (Edge Cases).</li>
+<li><strong>District administrators</strong> have access to all data and features across a district's schools, sections, and students. <strong>Staff</strong> have access to a narrower set of data associated with specific schools and sections; unlike teachers, they are not directly associated with any sections but are associated at the school level. Neither type is provisioned by SIS data (Initializing and Syncing Data).</li>
+<li><strong>School administrators (Edge Cases):</strong> can be in multiple schools and have no primary school association (only a <code>schools</code> field, no <code>school</code> field). See Documentation conflicts on terminology.</li>
+<li><strong>Multi-role users:</strong> API v3.0 represents all of a user's roles under one user with one Clever ID. The same user appears in <code>/users?role=teacher</code>, <code>?role=staff</code>, and <code>?role=district_admin</code>. If an app does not support multi-role users, Clever recommends provisioning an account per role with a UI to switch at sign-in.</li>
+<li><strong>Merging (Edge Cases):</strong> users are merged only across district employees (district admins, staff, teachers). Two users can share an email address if the email is also on a student or contact. A district changing a record's email can give a user a new Clever ID or split a merged user into multiple users.</li>
+<li><strong>Contacts (Edge Cases):</strong> not guaranteed; contact type varies by SIS; information may be limited to one contact per student; the full contact name is stored in the last-name field.</li>
+</ul>
+<h3>Sections</h3>
+<p>From Initializing and Syncing Data and Edge Cases.</p>
+<ul>
+<li><code>name</code> comes from the SIS. If absent, for certain SIS sync types Clever generates it by joining <code>course_name</code>, <code>teacher.name.last</code>, and <code>period</code> with <code>" - "</code>. Names are not guaranteed to be intuitive, unique, or human-readable. Clever encourages letting users edit section names. The Sections page describes the opposite precedence; see Documentation conflicts.</li>
+<li><code>subject</code> is auto-assigned from the section's <code>name</code> or <code>course_name</code> and may be "Other" or wrong.</li>
+<li><code>grade</code> comes from the SIS. If absent, or if every section has the same grade, Clever assigns the most common grade of enrolled students. Clever does not recommend setting curriculum by section grade.</li>
+<li><code>teacher</code> is the primary teacher; <code>teachers</code> lists the primary teacher and any co-teachers. A section has one primary teacher and up to 9 co-teachers. There is no limit on students per section.</li>
+<li>A section must have at least one student.</li>
+<li>A section's <code>school</code> is independent of its users' schools. A section at School A can be taught by a teacher from School B with students from School C.</li>
+<li>Section grade might not match all students' grades.</li>
+</ul>
+<h3>Courses and terms</h3>
+<ul>
+<li>Courses and terms are only created if districts choose to sync that data. If an app requires them, the district contacts Clever Support to authorize adding the data.</li>
+<li>Most districts do not send actual courses or terms to Clever, so most are constructed from information on the section object. A course needs at least <code>course_name</code>. A term needs at least one of term name, start date, or end date (Edge Cases).</li>
+<li>If all associated sections are deleted or the information changes, the course or term is deleted and may be recreated with a <strong>new Clever ID</strong>. Course and term IDs are not stable.</li>
+<li>Course-number keying (Edge Cases): since January 2023, if a district provides <code>course_number</code>, Clever can use it as the course key, merging courses with the same number and updating names in place. This is available per district on request through Clever Support.</li>
+<li>Some SISs reuse sections from term to term; other districts may create entirely new sections with new Clever IDs at the start of a new term. "Your application should handle both scenarios gracefully" (Initializing and Syncing Data). Data Changes and Rollover says "Ensure your application can manage both scenarios."</li>
+<li>If a term is deleted, deactivate it; keep its sections active if they are still active. Users (or at least administrators) should be able to access old terms or reactivate them.</li>
+</ul>
+<h2>Sync requirements</h2>
+<ul>
+<li><strong>Frequency.</strong> Initializing and Syncing Data: "We require applications to sync with Clever at least once per day," plus the ability to sync on demand. The certification requirement reads "Update data at least once per day (updates upon login suffice)."</li>
+<li><strong>Full sync (Data Changes and Rollover):</strong> update records whose Clever IDs match; for others, match and merge or create; deactivate records whose Clever ID is no longer present or returns a 404.</li>
+<li><strong>Unshared records (Troubleshooting).</strong> A record ID the app cannot access (e.g., an unshared student in a shared section) returns 404. Archive the matching record if it exists, otherwise ignore it. A 404 should not block the district's sync.</li>
+<li><strong>Certification:</strong> archive records when data is unshared or deleted, and restore them if the Clever ID reappears, including terms and courses.</li>
+<li><strong>Historical data</strong> (coursework, longitudinal data) should be tied to students by Clever ID, not to sections.</li>
+<li><strong>Freshness fields (Troubleshooting; Data Changes and Rollover):</strong></li>
+<li><code>last_sync</code>: when the district last synced data into Clever.</li>
+<li><code>last_clever_sync</code>: when data scoped to the app last synced through Clever. Available when App Sync Notifications are enabled; request them from Clever Support.</li>
+<li>If <code>last_clever_sync</code> has not changed, the app may be able to skip a no-op sync. The field does not replace sync logic, Events processing, or the daily sync requirement.</li>
+<li><strong>Diff-style syncs (Data Changes and Rollover):</strong> an events-based sync is described as efficient and recommended for applications requiring scalable synchronization; the alternative is comparing data sets to build a diff.</li>
+<li><strong>Protection against large changes (Data Changes and Rollover):</strong></li>
+<li>Clever's hold system stops large-scale changes until a district administrator approves them. It does not cover changes caused by sharing modifications.</li>
+<li>During the school year, if more than 10% of any record type is deleted, the sync is paused until reviewed. The threshold is relaxed during rollover.</li>
+<li>Under its heading on preventing accidental data modifications or deletions, Data Changes and Rollover also lists that apps pause and review with the district admin when a sync produces a large number of changes or deletions.</li>
+<li>Build detailed logging into the sync (Troubleshooting).</li>
+</ul>
+<h2>Strategies for editing Clever-synced data</h2>
+<p>Initializing and Syncing Data calls this "the most important design decision" in an integration. It describes four approaches:</p>
+<ol>
+<li><strong>SIS lockdown:</strong> Clever data is authoritative and cannot be edited; users may edit supplemental, non-Clever fields.</li>
+<li><strong>Two-way sync:</strong> SIS data merged with manual edits. Flexible, complex, and prone to sync conflicts.</li>
+<li><strong>Partial lockdown:</strong> synced data is locked; users can create separately managed resources, clearly marked in the UI.</li>
+<li><strong>Manually-triggered sync:</strong> users choose which Clever updates to apply.</li>
+</ol>
+<p>Custom groups: creating additional groups "generally requires a two-way sync or partial lockdown approach." The page also describes letting teachers split a section into sub-groups, with overall enrollment unchanged.</p>
+<h2>Filtering sections (Initializing and Syncing Data)</h2>
+<ul>
+<li>District sharing controls are the first line of defense against overshared data. Apps can also set a recommended sharing template (Dashboard &gt; District Setup), filter schools and sections per district in the Dashboard, and ask Clever to apply Data Errors to block sections with certain attributes.</li>
+<li><code>subject</code> may be "other" or "interventions/online learning," and many districts lack section grade information. The docs do not recommend tying filtering logic strongly to section <code>grade</code>.</li>
+<li>Clever's stated best practice is to retrieve all data shared with the app and apply logic on the app's backend, for example by staging Clever data and letting an admin or support team member choose which sections to load.</li>
+</ul>
+<h2>Events API (Delta Syncs: Updating Data with Events)</h2>
+<ul>
+<li>Events are available only for Secure Sync integrations. The page says an app using events should be able to run an initial sync or resync directly from the Data API; events are "offered only as a convenience for keeping up with changes." Events record created, updated, and deleted changes in a district over a <strong>30-day window</strong>. Events older than 30 days are removed.</li>
+<li><strong>Opt-in:</strong> Settings &gt; Integrations &gt; Enable events. Once enabled, Clever generates events for all connected districts. Disabling stops new events.</li>
+<li>Requests to <code>/events</code> are scoped to a single district by the district-app token.</li>
+<li><strong>Event fields:</strong> <code>type</code>, <code>data</code> (full JSON of the object), <code>id</code> (the event's own ID, not the object's), <code>created</code> (informational). Updated events include <code>previous_attributes</code> showing changed fields.</li>
+<li><strong>Created</strong> events fire when an object is created in the SIS or when a district shares it with the app. <strong>Deleted</strong> events fire when an object is removed from the SIS or unshared.</li>
+<li>Events for fields and objects introduced in later API versions do not appear in earlier versions.</li>
+<li><strong>Enrollment changes</strong> appear in <code>sections.updated</code> events, not <code>users.updated</code>.</li>
+<li><strong><code>districts.created</code></strong> appears once per district-app token. No event announces a newly connected district. <code>districts.deleted</code> is generated but in practice never seen, because the token is no longer valid.</li>
+<li><strong>Ordering within a batch:</strong></li>
+<li>Created: districts → users (district admins) → schools → terms → courses → users (students) → users (contacts) → users (teachers) → sections → users (staff).</li>
+<li>Updated: same order.</li>
+<li>Deleted: users (staff) → sections → users (teachers) → users (contacts) → users (students) → terms → courses → schools → users (district admin) → districts.</li>
+<li>Process events in the order received, not by event type.</li>
+<li><strong>Recommended flow:</strong>
+  1. <code>GET https://api.clever.com/v3.0/events?ending_before=last&amp;limit=1</code> and save the event ID.
+  2. Run an initial full sync from <code>districts</code>, <code>schools</code>, <code>users</code>, <code>sections</code>.
+  3. Later, <code>GET https://api.clever.com/v3.0/events?starting_after=&lt;event id&gt;</code>. Omit <code>starting_after</code> if there is no previous event. An empty array means no new events.</li>
+<li><strong><code>school</code> parameter:</strong> returns events where the school is the primary school or appears as a non-primary school. Does not apply to courses, terms, or contacts.</li>
+<li><strong><code>record_type</code> parameter:</strong> if used, process types in this order: districts, schools, users, contacts, terms and courses, sections.</li>
+<li>Events must be processed in chronological order, as presented in the API. Processing should be idempotent (processing the same event twice causes no change of state). Inspect the object's Clever ID in your database before acting.</li>
+<li><strong>A full resync path is still required.</strong> Rollover can generate more events than the district has records, and a full resync is the only way to rematch data sets that have diverged.</li>
+<li><strong>Testing events:</strong> the Events page says to create a custom sandbox district. The Testing page also offers the Certification ISD for events testing (see Testing and Documentation conflicts).</li>
+</ul>
+<h2>Onboarding and matching (Secure Sync Overview)</h2>
+<h3>Matching a district to an account</h3>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Notes from the docs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MDR number</td>
+<td><code>district.mdr_number</code>, populated by Clever. Not available for all districts; needs MDR database access; single-school signups have no MDR number.</td>
+</tr>
+<tr>
+<td>Clever SSO</td>
+<td>District ID from <code>/me</code> at a user's first login. Users may log in before district data is ready.</td>
+</tr>
+<tr>
+<td>LIWC link with <code>state</code></td>
+<td>Send an admin a Log in with Clever link with a <code>state</code> value; match on district ID plus <code>state</code>. May require launching then unlaunching the connection.</td>
+</tr>
+<tr>
+<td>Admin picks from a list</td>
+<td>Admin selects from unmatched districts shared with the app. District names are not always unique.</td>
+</tr>
+<tr>
+<td>Email patterns</td>
+<td>Fully automatable; many opportunities for incorrect matches.</td>
+</tr>
+</tbody>
+</table>
+<h3>Matching existing records</h3>
+<ul>
+<li><strong>Schools:</strong> often matched manually, once. <code>nces_id</code> coverage is incomplete; <code>mdr_number</code> coverage is strong for U.S. schools.</li>
+<li><strong>Students</strong> (most to least reliable): <code>sis_id</code>/<code>student_number</code>, <code>state_id</code>, <code>dob</code>, <code>email</code>, <code>name</code>.</li>
+<li><strong>Teachers:</strong> <code>email</code>, <code>sis_id</code>/<code>teacher_number</code>, <code>state_id</code>, <code>name</code>.</li>
+<li><strong>Staff:</strong> <code>email</code>, <code>staff_id</code>, <code>name</code>.</li>
+<li><strong>Sections:</strong> Clever does not recommend matching existing sections. If essential, narrow by school and teacher first.</li>
+<li>Clever does not recommend fully automated name matching. No strategy matches 100%; support review of failed and uncertain matches.</li>
+<li><strong>Multi-role:</strong> Clever recommends one account per user. To consolidate, iterate each role on the user object. Separate per-role accounts still share one Clever ID.</li>
+</ul>
+<h3>Matchmaker</h3>
+<ul>
+<li>Dashboard &gt; Matchmaker. Available only to apps that support Secure Sync.</li>
+<li>Upload a CSV of existing records; Clever emails back a CSV of matched and unmatched records.</li>
+<li>Input must be an RFC 4180 CSV with a header for each field and a unique internal identifier per record. It should include exactly one record per user and as many fields as possible. Duplicate records are not matched.</li>
+<li>Matchmaker compares uploaded records only against district records already shared with the app.</li>
+<li>Output columns are prefixed <code>app.</code> and <code>clever.</code>; <code>matchmaker_results</code> values: <code>match</code>, <code>from app, no match</code>, <code>from app, duplicate</code>, <code>from Clever, no match</code>, <code>from Clever, duplicate</code>.</li>
+<li>Matchmaker performs poorly on sample data sets. Input and output CSVs are removed 30 days after upload.</li>
+</ul>
+<h2>Testing (Testing Your Secure Sync Integration)</h2>
+<ul>
+<li><strong>Default sandbox:</strong> created with every dev app, named <code>{dev app name} Sandbox</code>. 5 schools, 33 sections, 41 users (7 teachers, 14 students, 14 student contacts, 6 school admins). Unique per app. To customize, email integrations@clever.com.</li>
+<li><strong>Clear Water ISD:</strong> downloadable CSVs for a larger data set (250 schools, 58,000+ sections, 286,100+ users, including 5,600+ teachers, 280,000+ students, 500+ staff). Upload to the sandbox's SFTP directory with Clever admin access, or request file access from integrations@clever.com.</li>
+<li><strong>Certification ISD:</strong> a centrally managed, read-only data set of known edge cases and unclean data. It rotates between 3 days of data every 3 days, which also makes it usable for events testing. Request a connection from integrations@clever.com with the dev app name.</li>
+<li><strong>Custom sandbox districts:</strong> see <a href="app-partner-onboarding.html#secure-sync-testing">App Partner Onboarding</a>.</li>
+</ul>
+<h2>Certification (Clever Secure Sync Certification Guide)</h2>
+<ul>
+<li><strong>Requirements:</strong> Clever ID as primary identifier for all data types; use all relevant data from the API; API v3.0 or v3.1 for all new integrations; a strategy for matching existing users; update data at least daily (updates upon login suffice); archive on unshare/delete and restore if the Clever ID reappears (including terms and courses); handle missing non-required fields; tie historical data to students; preserve student-teacher associations if applicable.</li>
+<li><strong>Pre-launch checklist:</strong> choose and test a district and record-matching strategy; store the district ID, token, or both; complete an initial full sync and keep a full-resync path; sync daily with on-demand option; handle unshared-record 404s without stopping; handle multi-role users, multi-school enrollments, missing optional fields, and zero-section users; decide how manual edits interact with synced data; request sensitive fields only when needed and handle their absence.</li>
+<li>An app that also built SSO checks the SSO certification requirements; no additional District SSO Certification Survey is required.</li>
+<li><strong>Timing:</strong> "We typically allow 1 - 2 weeks to complete the certification after submission." Build time varies.</li>
+<li><strong>Process:</strong> build, submit, Partner Engineering review, results by email (with a call if needed). The certification form link comes from the Application Success Manager.</li>
+</ul>
+<h2>API versions and change policy (API Overview)</h2>
+<ul>
+<li>Major versions are released no more than once per year; minor versions as needed. Minor releases are backward compatible; major releases may include breaking changes.</li>
+<li>When a new version is officially released, new applications cannot use previous versions.</li>
+<li>Bug fixes may ship in the first three months after release; then the version is frozen.</li>
+<li>Deprecated versions remain supported. Clever has not published a formal sunsetting policy.</li>
+<li>System status: status.clever.com.</li>
+</ul>
+<h2>Documentation conflicts (as of 2026-10-22)</h2>
+<p>Each item states what each page says.</p>
+<ul>
+<li><strong>Enrollment events.</strong> The Quickstart lists <code>enrollments.deleted</code> as an example event. The Events page says enrollment changes appear in <code>sections.updated</code> events, and its ordering list includes no enrollment events.</li>
+<li><strong>SSO token endpoints.</strong> The API Overview lists <code>/me</code>, <code>/users/&lt;id&gt;</code>, <code>/schools/&lt;id&gt;</code>, and <code>/districts/&lt;id&gt;</code>. OAuth Implementation lists <code>/me</code>, <code>/districts/{id}</code>, and <code>/users/{id}</code>.</li>
+<li><strong>Multi-role IDs.</strong> The certification questionnaire asks how apps handle "teachers who are also administrators in Clever, having two Clever IDs." Initializing and Syncing Data says API v3.0 represents all roles under one user with one Clever ID.</li>
+<li><strong>School admin terminology.</strong> The Edge Cases page refers to a <code>/school_admins</code> endpoint, and the default sandbox description counts "school admins." The <code>llms.txt</code> description of the "API v3.x" page says it covers "removed role-specific endpoints"; Initializing and Syncing Data uses the role "staff."</li>
+<li><strong>Student-teacher associations.</strong> Edge Cases: sections are the only way student and teacher associations are described, so a user in no sections is associated with no students or teachers. Initializing and Syncing Data offers <code>/users/{id}/myteachers</code> and <code>/users/{id}/mystudents</code> as a way to associate them without sections.</li>
+<li><strong>Events testing.</strong> The Events page says testing events requires a custom sandbox district. The Testing page offers the Certification ISD for events testing.</li>
+<li><strong>Section name generation.</strong> Initializing and Syncing Data: <code>name</code> comes from the SIS if present, and Clever generates it only if absent, for certain SIS sync types. The Sections page: Clever generates the name from <code>course_name</code>, teacher last name, and <code>period</code>, and uses the source-system name only if course name is missing.</li>
+<li><strong>Larger test data set name.</strong> The Testing page's table of contents and intro paragraph say "Clever USD"; the section heading and <code>llms.txt</code> say Clear Water ISD.</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="../reference/data-model.html">Clever Data Model</a></li>
+<li><a href="lms-connect.html">Clever LMS Connect</a> and <a href="attendance.html">Clever Attendance Data</a> — build on Secure Sync</li>
+<li><a href="../reference/api-responses-and-errors.html">Clever API Responses, Errors, Libraries and TLS</a></li>
+<li><a href="app-partner-onboarding.html">App Partner Onboarding</a> and <a href="certification.html">Certification and Going Live</a></li>
+<li><a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a></li>
+<li><a href="anyschool.html">AnySchool (Rostering)</a></li>
+<li><a href="district-connections.html">App Partner District Connections</a></li>
+<li><a href="../reference/glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (all read 2026-10-22; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>Clever Secure Sync Quickstart Guide — https://dev.clever.com/docs/secure-sync-rostering (updated 2026-03-26)</li>
+<li>Clever Secure Sync - Overview — https://dev.clever.com/docs/onboarding (updated 2026-04-02)</li>
+<li>Initializing and Syncing Data — https://dev.clever.com/docs/ss-design (updated 2026-10-27; read 2026-10-22 and 2026-11-05)</li>
+<li>Delta Syncs: Updating Data with Events — https://dev.clever.com/docs/events-api (updated 2026-09-01)</li>
+<li>Data Changes and Rollover — https://dev.clever.com/docs/data-changes (updated 2026-05-15)</li>
+<li>Edge Cases — https://dev.clever.com/docs/data-model-quirks-and-supported-features-district-integrations (updated 2026-03-26)</li>
+<li>Testing Your Secure Sync Integration — https://dev.clever.com/docs/sync-testing (updated 2026-10-21)</li>
+<li>Troubleshooting Your Sync — https://dev.clever.com/docs/sync-troubleshooting (updated 2026-05-15)</li>
+<li>Clever Secure Sync Certification Guide — https://dev.clever.com/docs/secure-sync-certification-guide (updated 2026-10-12)</li>
+<li>What's New in API v3.1 — https://dev.clever.com/docs/whats-new-in-api-v31 (updated 2026-05-22)</li>
+<li>Clever API v3.1 Data Schema (Secure Sync pointer) — https://dev.clever.com/docs/anyschool-api-schema (updated 2026-05-22)</li>
+<li>Clever API Overview — https://dev.clever.com/docs/api-overview (updated 2026-04-02)</li>
+<li>Pagination and Response Limits — https://dev.clever.com/docs/paging-and-limits (updated 2026-03-26)</li>
+<li>OAuth Implementation — https://dev.clever.com/docs/oauth-implementation (updated 2026-12-10; read 2026-12-15; the cited SSO token endpoint list is unchanged from the earlier read)</li>
+<li>Sections — https://dev.clever.com/docs/sections (updated 2026-03-26)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>

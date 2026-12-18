@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Clever Data Model (API v3.x) | Clever developer reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head><body class="docpage"><main><div class="wrap">
+<p class="crumbs"><a href="../../index.html#resources">Soccer at Schools launchpad</a> &rsaquo; <a href="../index.html">Developer reference</a></p>
+<h1>Clever Data Model (API v3.x)</h1>
+<p>As of 2026-10-22. Core content comes from the dev.clever.com pages listed under Sources, each read 2026-10-22, and from Clever's API spec in https://github.com/Clever/swagger-api (last commit 2026-10-21). <code>llms.txt</code> links "Clever API v3.1 OpenAPI Spec" at https://apps.clever.com/api-v3.yml, which redirects to <code>full-v3.yml</code> in that repo (Swagger 2.0, <code>info.version</code> 3.1.0). The repo also holds <code>v3.1.yml</code> and <code>v3.0.yml</code>, which cover the Data API only. Where the docs and the spec differ, both are recorded under Documentation conflicts. Docs change; re-check before relying on a detail.</p>
+<p>For how to sync this data (tokens, pagination, Events, sync rules), see <a href="../products/secure-sync.html">Clever Secure Sync</a>.</p>
+<h2>Structure</h2>
+<ul>
+<li>Clever's data model is district-centric; the district is the top-level object. Districts contain schools, terms, courses, sections, and users (Data Model).</li>
+<li>The Schools page states: "every user, term, course, and section must be associated with at least one school," and user records can be associated with multiple schools.</li>
+<li>Sections tie teachers and students together (Sections).</li>
+<li>API v3.0 introduced <code>/users</code>, bringing students, teachers, staff, district admins, and contacts under one object, filterable with <code>role</code> (e.g., <code>/users?role=teacher</code>) (API v3.x).</li>
+<li>The Districts, Schools, Users, Sections, Courses, Terms, and Resources pages state that fields are not returned in a specific order; apps should not rely on field order.</li>
+</ul>
+<h2>Field formats (Data Model)</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Format</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Object ID</td>
+<td>All Clever IDs use the ObjectID format. Clever guarantees ObjectIDs are globally unique across districts and User objects.</td>
+</tr>
+<tr>
+<td>String</td>
+<td>No maximum length. If a maximum must be set, Clever recommends 255 characters.</td>
+</tr>
+<tr>
+<td>Date</td>
+<td>Normalized to <code>YYYY-MM-DD</code>.</td>
+</tr>
+<tr>
+<td>Timestamp</td>
+<td><code>2015-08-25T00:00:00.000Z</code></td>
+</tr>
+<tr>
+<td>Boolean</td>
+<td><code>"Y"</code> or <code>"N"</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Relative links (Data Model)</h2>
+<ul>
+<li>Responses include a <code>links</code> array of <code>rel</code> / <code>uri</code> pairs. The <code>canonical</code> link is the primary path for the object; prefix it with <code>https://api.clever.com</code>.</li>
+<li>Clever "strongly recommend[s]" following relative links rather than constructing URLs by hand.</li>
+<li>Associated records may have their IDs listed in the object or be reachable only through a relative link or another endpoint.</li>
+</ul>
+<h2>Endpoints (OpenAPI spec)</h2>
+<p><code>v3.1.yml</code> and <code>v3.0.yml</code> list the same 42 Data API paths:</p>
+<ul>
+<li><strong>Districts:</strong> <code>/districts</code>, <code>/districts/{id}</code></li>
+<li><strong>Schools:</strong> <code>/schools</code>, <code>/schools/{id}</code>, <code>/schools/{id}/courses</code>, <code>/schools/{id}/district</code>, <code>/schools/{id}/sections</code>, <code>/schools/{id}/terms</code>, <code>/schools/{id}/users</code></li>
+<li><strong>Users:</strong> <code>/users</code>, <code>/users/{id}</code>, <code>/users/{id}/district</code>, <code>/users/{id}/mycontacts</code>, <code>/users/{id}/mystudents</code>, <code>/users/{id}/myteachers</code>, <code>/users/{id}/resources</code>, <code>/users/{id}/schools</code>, <code>/users/{id}/sections</code></li>
+<li><strong>Sections:</strong> <code>/sections</code>, <code>/sections/{id}</code>, <code>/sections/{id}/course</code>, <code>/sections/{id}/district</code>, <code>/sections/{id}/resources</code>, <code>/sections/{id}/school</code>, <code>/sections/{id}/term</code>, <code>/sections/{id}/users</code></li>
+<li><strong>Courses:</strong> <code>/courses</code>, <code>/courses/{id}</code>, <code>/courses/{id}/district</code>, <code>/courses/{id}/resources</code>, <code>/courses/{id}/schools</code>, <code>/courses/{id}/sections</code></li>
+<li><strong>Terms:</strong> <code>/terms</code>, <code>/terms/{id}</code>, <code>/terms/{id}/district</code>, <code>/terms/{id}/schools</code>, <code>/terms/{id}/sections</code></li>
+<li><strong>Resources:</strong> <code>/resources</code>, <code>/resources/{id}</code>, <code>/resources/{id}/courses</code>, <code>/resources/{id}/sections</code>, <code>/resources/{id}/users</code></li>
+</ul>
+<p><code>full-v3.yml</code> (the file <code>llms.txt</code> links) has 50 paths: those 42 plus <code>/events</code>, <code>/events/{id}</code>, <code>/attendance/schools/{school_id}</code>, <code>/attendance/sections/{section_id}</code>, and the LMS Connect paths <code>/sections/{section_id}/assignments</code>, <code>/sections/{section_id}/assignments/{assignment_id}</code>, <code>/sections/{section_id}/assignments/{assignment_id}/submissions</code>, <code>/sections/{section_id}/assignments/{assignment_id}/submissions/{user_id}</code>. <code>/me</code> is in none of these files.</p>
+<p>API v3.x changelog: <code>GET /schools/{id}/users</code> returns all users associated with the school, even if it is not their primary school.</p>
+<h3>Endpoints removed in v3.0 (API v3.x)</h3>
+<p>Role-specific endpoints were removed and replaced by <code>/users</code>:</p>
+<ul>
+<li><code>/students</code>, <code>/teachers</code>, <code>/district_admins</code>, <code>/school_admins</code>, <code>/contacts</code> (and their <code>/{id}</code> and sub-paths) → <code>/users?role=…</code>, <code>/users/{id}</code>, <code>/users/{id}/…</code></li>
+<li><code>/schools/{id}/students</code> and <code>/schools/{id}/teachers</code> → <code>/schools/{id}/users?role=student|teacher</code></li>
+<li><code>/sections/{id}/students</code> and <code>/sections/{id}/teachers</code> → <code>/sections/{id}/users?role=student|teacher</code></li>
+<li>Removed with no replacement listed: <code>/sections/{id}/teacher</code>, <code>/students/{id}/school</code>, <code>/teachers/{id}/school</code></li>
+<li>"School Admins are now referred to as <code>Staff</code>."</li>
+<li>Role-specific events (<code>students.*</code>, <code>teachers.*</code>, <code>contacts.*</code>, <code>districtadmins.*</code>, <code>schooladmins.*</code>) were replaced by <code>users.*</code>.</li>
+<li>The <code>/me</code> <code>type</code> field returns <code>"user"</code> for any user record instead of a role type.</li>
+</ul>
+<h2>District (Districts)</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Guaranteed</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Yes</td>
+<td>Globally unique, stable.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>Yes</td>
+<td>District (or CMO) name.</td>
+</tr>
+<tr>
+<td><code>sis_type</code></td>
+<td>Yes</td>
+<td><code>"sftp"</code> when data syncs via SFTP or CSV upload; other values vary.</td>
+</tr>
+<tr>
+<td><code>launch_date</code></td>
+<td>Yes</td>
+<td>When end users can start logging in to the app. <code>YYYY-MM-DD</code>.</td>
+</tr>
+<tr>
+<td><code>portal_url</code></td>
+<td>Yes</td>
+<td>URL of the district's Clever Portal.</td>
+</tr>
+<tr>
+<td><code>login_methods</code></td>
+<td>Yes</td>
+<td>Possible values: <code>Clever Badges</code>, <code>Canvas</code>, <code>Clever Passwords</code>, <code>Google</code>, <code>LDAP</code>, <code>SAML</code>, <code>Other</code>.</td>
+</tr>
+<tr>
+<td><code>links.self</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>last_sync</code></td>
+<td>No</td>
+<td>Populated as long as the district has synced data.</td>
+</tr>
+<tr>
+<td><code>mdr_number</code></td>
+<td>No</td>
+<td>Used for matching district records.</td>
+</tr>
+<tr>
+<td><code>nces_id</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>No</td>
+<td>User-facing error string. "Should not be used to programmatically determine district status."</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>No</td>
+<td>Sync status: <code>running</code>, <code>pending</code>, <code>error</code>, <code>paused</code>, <code>success</code>, <code>""</code>. Pending: an error the district can fix. Error: an error Clever can fix. Paused: sync paused to reflect last year's data.</td>
+</tr>
+<tr>
+<td><code>pause_start</code>, <code>pause_end</code></td>
+<td>No</td>
+<td>When data is paused to reflect last year's data, and unpaused for the new year. <code>YYYY-MM-DD</code>.</td>
+</tr>
+<tr>
+<td><code>district_contact.*</code></td>
+<td>No</td>
+<td><code>district</code>, <code>name.first</code>, <code>name.last</code>, <code>email</code>, <code>title</code>, <code>id</code> of a district administrator.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>connection_type</code> (Districts, updated 2026-10-27):</strong> a string on the district object returned by <code>GET /districts</code> (inside each district's <code>data</code> object) and <code>GET /districts/{id}</code> (inside the top-level <code>data</code> object). A value of <code>"anyschool"</code> indicates the connection uses AnySchool. The page says to use this field rather than inferring the connection type from the district name or <code>sis_type</code>, which describes the roster data source. The page shows only the <code>"anyschool"</code> value.</li>
+<li><strong><code>last_clever_sync</code>:</strong> included when App Sync Notifications are enabled; the last time district data scoped to the app synced through Clever, including upstream SIS changes and connection configuration changes. Request from Clever Support.</li>
+<li>No location or address field is listed in the district schema or the spec's District object.</li>
+<li>Courses, terms, contacts, school admins, and district admins are associated with a district, but the district endpoint returns no relative link for them. Use <code>/terms</code>, <code>/courses</code>, <code>/users</code>.</li>
+<li>"Each token will give you access to only a single district."</li>
+</ul>
+<h2>School (Schools)</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Guaranteed</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>district</code>, <code>name</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>created</code>, <code>last_modified</code></td>
+<td>Yes</td>
+<td><code>last_modified</code> initializes to the created date.</td>
+</tr>
+<tr>
+<td><code>sis_id</code></td>
+<td>Yes</td>
+<td>Source-system ID. Recommended only for matching historical data to a new Clever import.</td>
+</tr>
+<tr>
+<td><code>school_number</code></td>
+<td>Yes</td>
+<td>District or county school identifier.</td>
+</tr>
+<tr>
+<td><code>links.self</code>, <code>links.district</code>, <code>links.sections</code>, <code>links.users</code>, <code>links.terms</code>, <code>links.courses</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>state_id</code>, <code>nces_id</code>, <code>mdr_number</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>low_grade</code>, <code>high_grade</code></td>
+<td>No</td>
+<td>Grade enum (see below).</td>
+</tr>
+<tr>
+<td><code>principal.name</code>, <code>principal.email</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>location.address</code>, <code>location.city</code>, <code>location.state</code>, <code>location.zip</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phone</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ext</code></td>
+<td>No</td>
+<td>Extension fields.</td>
+</tr>
+</tbody>
+</table>
+<h2>User (Users)</h2>
+<p>The Clever User ID (<code>id</code>) is the "authoritative, globally unique, and the most consistent way" to reference a user. Clever does not verify emails, some users (especially younger students) have no email, and <code>sis_id</code> is unique only within a district. Use <code>email</code> and <code>sis_id</code> only as supplemental attributes.</p>
+<p>In rare cases, a user removed from Clever for 300+ days, or whose <code>sis_id</code> changed, gets a new Clever User ID and should be treated as a new user.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Guaranteed</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>district</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name.first</code>, <code>name.last</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>created</code>, <code>last_modified</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>links.self</code>, <code>links.district</code>, <code>links.schools</code>, <code>links.sections</code>, <code>links.myContacts</code>, <code>links.myTeachers</code>, <code>links.myStudents</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name.middle</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>roles</code></td>
+<td>—</td>
+<td>Object holding one or more of <code>student</code>, <code>teacher</code>, <code>staff</code>, <code>district_admin</code>, <code>contact</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3>roles.student</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Guaranteed</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>school</code></td>
+<td>Yes</td>
+<td>Primary school.</td>
+</tr>
+<tr>
+<td><code>schools</code></td>
+<td>Yes</td>
+<td>All associated schools.</td>
+</tr>
+<tr>
+<td><code>enrollments</code></td>
+<td>Yes</td>
+<td>School enrollments: <code>school</code>, <code>start_date</code>, <code>end_date</code>, based on when the student is in at least one active section at a school.</td>
+</tr>
+<tr>
+<td><code>sis_id</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>student_number</code>, <code>state_id</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>location.address</code>, <code>.city</code>, <code>.state</code>, <code>.zip</code></td>
+<td>No</td>
+<td>The generic Example Users Object also shows <code>lat</code> and <code>lon</code>, marked deprecated.</td>
+</tr>
+<tr>
+<td><code>gender</code></td>
+<td>No</td>
+<td><code>M</code>, <code>F</code>, <code>X</code>, <code>""</code></td>
+</tr>
+<tr>
+<td><code>dob</code></td>
+<td>No</td>
+<td><code>MM/DD/YYYY</code></td>
+</tr>
+<tr>
+<td><code>grade</code></td>
+<td>No</td>
+<td>Grade enum.</td>
+</tr>
+<tr>
+<td><code>graduation_year</code></td>
+<td>No</td>
+<td>Provided by district.</td>
+</tr>
+<tr>
+<td><code>ell_status</code></td>
+<td>No</td>
+<td><code>Y</code>, <code>N</code>, <code>""</code>. "Experimental field - may not be covered in all systems."</td>
+</tr>
+<tr>
+<td><code>frl_status</code></td>
+<td>No</td>
+<td>v3.0: <code>Free</code>, <code>Reduced</code>, <code>Paid</code>, <code>""</code>. v3.1 adds <code>Other</code>.</td>
+</tr>
+<tr>
+<td><code>iep_status</code></td>
+<td>No</td>
+<td>Supported values <code>Y</code>, <code>N</code>.</td>
+</tr>
+<tr>
+<td><code>race</code></td>
+<td>No</td>
+<td><code>Caucasian</code>, <code>Asian</code>, <code>Black or African American</code>, <code>American Indian</code>, <code>Hawaiian or Other Pacific Islander</code>, <code>Two or More Races</code>, <code>Unknown</code>, <code>""</code></td>
+</tr>
+<tr>
+<td><code>hispanic_ethnicity</code></td>
+<td>No</td>
+<td><code>Y</code>, <code>N</code>, <code>""</code></td>
+</tr>
+<tr>
+<td><code>home_language</code></td>
+<td>No</td>
+<td>See v3.1 fields.</td>
+</tr>
+<tr>
+<td><code>ext</code></td>
+<td>No</td>
+<td>Extension fields.</td>
+</tr>
+<tr>
+<td><code>district_username</code></td>
+<td>No</td>
+<td>Student's preferred username, specified by district. See Documentation conflicts on the path.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sensitive fields (Users):</strong> <code>iep_status</code>, <code>ell_status</code>, and <code>frl_status</code> require additional scopes and a Secure Sync integration. Contact integrations@clever.com.</p>
+<p><strong>v3.1 student fields (API v3.1 Updates).</strong> v3.1 contains only non-breaking changes. For access, contact the Application Success Manager or integrations@clever.com.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Values</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gifted_status</code></td>
+<td><code>Y</code>, <code>N</code>, <code>""</code></td>
+<td>CEDS 000122</td>
+</tr>
+<tr>
+<td><code>section_504_status</code></td>
+<td><code>Y</code>, <code>N</code>, <code>""</code></td>
+<td>CEDS 000249</td>
+</tr>
+<tr>
+<td><code>disability.disability_status</code></td>
+<td><code>Y</code>, <code>N</code>, <code>""</code></td>
+<td>CEDS 000577</td>
+</tr>
+<tr>
+<td><code>disability.disability_type</code></td>
+<td>Autism, Deaf-blindness, Developmental delay, Emotional disturbance, Hearing impairment, Intellectual Disability, Multiple disabilities, Orthopedic impairment, Other health impairment, Specific learning disability, Speech or language impairment, Traumatic brain injury, Visual impairment, <code>""</code></td>
+<td>CEDS 000218</td>
+</tr>
+<tr>
+<td><code>disability.disability_code</code></td>
+<td><code>AUT</code>, <code>DB</code>, <code>DD</code>, <code>EMN</code>, <code>HI</code>, <code>ID</code>, <code>MD</code>, <code>OI</code>, <code>OHI</code>, <code>SLD</code>, <code>SLI</code>, <code>TBI</code>, <code>VI</code>, <code>""</code></td>
+<td>Primary disability type code</td>
+</tr>
+<tr>
+<td><code>home_language_code</code></td>
+<td>Three-letter ISO 639-3 codes</td>
+<td>Paired with <code>home_language</code></td>
+</tr>
+<tr>
+<td><code>frl_status</code></td>
+<td>adds <code>Other</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The Users page says not to infer a disability from <code>disability_type</code> alone. <code>disability_status</code> is the explicit indicator; <code>disability_type</code> is supplemental and is not guaranteed to be populated when <code>disability_status</code> is <code>"Y"</code>.</li>
+<li><strong>Home language:</strong> the v3.1 Updates page lists 116 <code>home_language</code> values with matching codes (a subset of ISO 639-3). The Users page lists a shorter set of 47 values. The spec files differ again; see Documentation conflicts.</li>
+</ul>
+<h3>roles.teacher</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Guaranteed</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>legacy_id</code></td>
+<td>Yes</td>
+<td>ID from an earlier API version.</td>
+</tr>
+<tr>
+<td><code>school</code></td>
+<td>Yes</td>
+<td>Primary school.</td>
+</tr>
+<tr>
+<td><code>schools</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>sis_id</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>teacher_number</code>, <code>state_id</code>, <code>title</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ext</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>credentials.district_username</code></td>
+<td>No</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3>roles.staff ("School Admin/Staff")</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Guaranteed</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>legacy_id</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>roles</code></td>
+<td>Yes</td>
+<td><code>PortalOnly</code>, <code>SchoolTechLead</code></td>
+</tr>
+<tr>
+<td><code>schools</code></td>
+<td>Yes</td>
+<td>Staff have no primary <code>school</code> field.</td>
+</tr>
+<tr>
+<td><code>staff_id</code></td>
+<td>Yes</td>
+<td>Identifier provided by the district.</td>
+</tr>
+<tr>
+<td><code>title</code>, <code>department</code>, <code>ext</code>, <code>credentials.district_username</code></td>
+<td>No</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3>roles.district_admin</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Guaranteed</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>legacy_id</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>No</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><code>district_admin</code> is district-wide and has no <code>schools</code> array (Multi-Role Users).</p>
+<h3>roles.contact (Contacts (Guardians))</h3>
+<ul>
+<li>Contacts are returned as users on <code>/users</code> (filter with <code>role=contact</code>). Every contact is associated with at least one student.</li>
+<li>Fields shown: <code>legacy_id</code>, <code>phone</code>, <code>phone_type</code>, <code>sis_id</code>, <code>student_relationships</code>.</li>
+<li>The full contact name is stored in the last-name field.</li>
+<li><strong><code>student_relationships</code>:</strong> one entry per appearance as a contact in the SIS, each with <code>relationship</code>, <code>student</code>, and <code>type</code>. A contact who is an uncle to two students and a parent to a third has one Clever ID and three entries.</li>
+<li><strong>ID stability:</strong></li>
+<li>With <code>sis_id</code>: the Clever ID stays the same when <code>phone</code>, <code>email</code>, or <code>name</code> changes. It changes only if <code>sis_id</code> changes.</li>
+<li>Without <code>sis_id</code>: the ID derives from <code>name</code> + <code>email</code>; if no email, <code>name</code> + <code>phone</code>; if neither, <code>name</code>, contact <code>type</code>, <code>relationship</code>, and <code>phone_type</code>. The Users page states contacts without <code>sis_id</code> are not stable: if any data changes, the contact is deleted and recreated with a new Clever ID.</li>
+<li>Not all SISs provide contact <code>sis_id</code>. Clever recommends contacting the district or Clever Support.</li>
+<li><strong>Access patterns:</strong> if an app focuses on contact data, the page says to sync all users with <code>GET /users</code> (or add <code>?role=contact</code>), then get a contact's students with <code>GET /users/{id}/mystudents</code>. <code>GET /users/{id}/mycontacts</code> returns a student's contacts; Clever says it suits ad hoc access, not apps needing all district contact data.</li>
+<li>Contact information is especially sensitive; make sure the correct <code>relationship</code> is tied to the correct student when assigning privileges.</li>
+<li>Contact data is not normalized like other data; quality and formatting vary by SIS.</li>
+<li><strong>SFTP:</strong> contacts come in <code>students.csv</code> (<code>contact_name</code>, <code>contact_type</code>, <code>contact_relationship</code>, <code>contact_phone</code>, <code>contact_phone_type</code>, <code>contact_email</code>, <code>contact_sis_id</code>). Maximum 5 contacts per student; no custom mappings.</li>
+<li><strong>SIS-managed auto-sync:</strong> field support varies by district. <code>contact_relationship</code> is often missing, and <code>contact_type</code> sometimes holds relationship data. <code>phone_type</code> cannot be set. <code>contact.sis_id</code> is supported only for Infinite Campus, IC OneRoster API, Skyward, and Skyward API.</li>
+</ul>
+<h3>Multi-role users (Multi-Role Users in Clever)</h3>
+<ul>
+<li>In v3.x, roles are not mutually exclusive. A user's <code>roles</code> object holds every role they have. There is no primary role.</li>
+<li>Users with a <code>student</code> or <code>contact</code> role cannot hold multiple roles. A teacher who is also a contact gets two separate records, each with its own Clever user ID.</li>
+<li>For <code>students</code> and <code>teachers</code>, <code>schools</code> lists the schools associated with the user's sections, and <code>school</code> is the primary school. Apps needing a primary school should use <code>school</code>, not <code>schools</code>. Staff use <code>schools</code> for school context.</li>
+<li>Use the top-level <code>id</code>, not <code>legacy_id</code>, for API calls.</li>
+<li>Bulk <code>/v3.1/users</code> requests must use a district-app token and return results only for Secure Sync apps.</li>
+<li>Clever SSO identifies the user as <code>type</code> on <code>/me</code> but does not indicate which role context the user wants. The app determines available roles and routes the user.</li>
+<li>The page describes two approaches: consolidate roles into one account, or create role-specific accounts or views with a role switcher.</li>
+</ul>
+<h2>Section (Sections)</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Guaranteed</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>district</code>, <code>school</code></td>
+<td>Yes</td>
+<td><code>school</code> is the section's school.</td>
+</tr>
+<tr>
+<td><code>created</code>, <code>last_modified</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>Yes</td>
+<td>See Documentation conflicts on how it is generated.</td>
+</tr>
+<tr>
+<td><code>sis_id</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>subject</code></td>
+<td>Yes</td>
+<td><code>english/language arts</code>, <code>math</code>, <code>science</code>, <code>social studies</code>, <code>language</code>, <code>homeroom/advisory</code>, <code>interventions/online learning</code>, <code>technology and engineering</code>, <code>PE and health</code>, <code>arts and music</code>, <code>other</code>, <code>""</code></td>
+</tr>
+<tr>
+<td><code>students</code></td>
+<td>Yes</td>
+<td>Student IDs.</td>
+</tr>
+<tr>
+<td><code>teacher</code></td>
+<td>Yes</td>
+<td>Primary teacher.</td>
+</tr>
+<tr>
+<td><code>teachers</code></td>
+<td>Yes</td>
+<td>Primary teacher first, then co-teachers.</td>
+</tr>
+<tr>
+<td><code>links.self</code>, <code>links.district</code>, <code>links.users</code>, <code>links.school</code>, <code>links.term</code>, <code>links.course</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>grade</code></td>
+<td>No</td>
+<td>Grade enum.</td>
+</tr>
+<tr>
+<td><code>course</code></td>
+<td>No</td>
+<td>Course ID, generated from unique <code>course_number</code> values.</td>
+</tr>
+<tr>
+<td><code>term_id</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>section_number</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>period</code></td>
+<td>No</td>
+<td>Bell schedule information.</td>
+</tr>
+<tr>
+<td><code>ext</code></td>
+<td>No</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Clever normalizes <code>subject</code> and <code>grade</code>. How Clever auto-assigns <code>subject</code> and <code>grade</code>, and its guidance on section names, are on <a href="../products/secure-sync.html#sections">Clever Secure Sync</a>.</li>
+<li>Students and teachers in a section may have a different primary school than the section. Clever recommends importing all teachers, not only the primary teacher.</li>
+</ul>
+<h2>Course (Courses)</h2>
+<ul>
+<li>"Courses are an optional data type": created only if a district syncs course information.</li>
+<li>The course object cannot be accessed with an SSO user-level token; use a district bearer token.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Guaranteed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>district</code>, <code>links.district</code>, <code>links.sections</code>, <code>links.self</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>name</code>, <code>number</code></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<h2>Term (Terms)</h2>
+<ul>
+<li>"Terms are an optional data type": created only if a district sends term information.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Guaranteed</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>district</code></td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td><code>start_date</code>, <code>end_date</code></td>
+<td>No</td>
+<td><code>YYYY-MM-DD</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Resource (Resources (Content Mapping))</h2>
+<ul>
+<li>"Resources are an optional data type - resources can be created by applications and assigned to courses by district admins." Resources can only be assigned to courses, not directly to sections.</li>
+<li>Call flow: query <code>/resources</code> for resource IDs, then <code>/resources/{id}/sections</code> for the course ID (<code>course</code>) and section ID (<code>id</code>).</li>
+<li>Access to resources endpoints requires additional scopes; contact integrations@clever.com.</li>
+<li>Prerequisites: the district has created courses with sections, uploaded a <code>resources.csv</code>, and associated resources in the District Dashboard.</li>
+<li>Fields, all guaranteed once a resource is created and assigned: <code>id</code>, <code>district</code>, <code>resource_id</code> (app-defined), <code>title</code>, <code>roles</code> (teachers and students only), <code>created</code>, <code>updated</code>.</li>
+</ul>
+<h2>Extension fields (Extension Fields)</h2>
+<ul>
+<li>Available since v2.1 for schools, sections, teachers, students, and staff, as <code>ext</code>.</li>
+<li>Districts define field names and values. Clever does not normalize them, and there are no constraints on field names.</li>
+<li>To receive them, add the fields to the accepted list in Settings &gt; Data Access and mark <code>ext</code> as optional for any record types the app supports.</li>
+</ul>
+<h2>Grade enum</h2>
+<p>Used by <code>roles.student.grade</code>, <code>sections.grade</code>, and <code>schools.low_grade</code> / <code>high_grade</code>: <code>1</code>–<code>13</code>, <code>PreKindergarten</code>, <code>TransitionalKindergarten</code>, <code>Kindergarten</code>, <code>InfantToddler</code>, <code>Preschool</code>, <code>PostGraduate</code>, <code>Ungraded</code>, <code>Other</code>, <code>""</code>.</p>
+<h2>Fields in the OpenAPI spec but not in the data model docs (as of 2026-11-05)</h2>
+<p>The spec (<code>v3.1.yml</code> and <code>full-v3.yml</code>) includes these fields, which the data model pages do not describe. The spec gives types but no descriptions.</p>
+<ul>
+<li><strong>District:</strong> <code>last_attendance_sync</code> (datetime); <code>lms_state</code> (<code>initial_sync_processing</code>, <code>pending_authorization</code>, <code>matching_in_progress</code>, <code>error</code>, <code>disconnected</code>, <code>success</code>, <code>""</code>); <code>lms_type</code> (<code>canvas</code>, <code>schoology</code>, <code>google_classroom</code>, <code>""</code>). <code>lms_state</code> is described in the LMS Connect docs (see below).</li>
+<li><strong>User and Section:</strong> <code>lms_status</code> (object with boolean <code>synced_in_lms</code>). Described in the LMS Connect docs (see below).</li>
+<li><strong>Student:</strong> <code>preferred_name</code> (<code>first</code>, <code>middle</code>, <code>last</code>). <code>full-v3.yml</code> also has <code>unweighted_gpa</code> and <code>weighted_gpa</code>; <code>v3.1.yml</code> does not.</li>
+</ul>
+<p><strong>LMS fields described in the LMS Connect docs (Clever LMS Connect - API Reference, updated 2026-08-10, read 2026-11-05).</strong> The page says all of these can be queried on <code>/districts/{id}</code>, and that to use them in an implementation, partners submit a request via the Help Center to have them enabled:</p>
+<ul>
+<li><code>lms_state</code>: indicates whether the LMS connection has been activated and whether users have been matched (required for grade and assignment writeback). Allowed values on the page: <code>success</code>, <code>matching_in_progress</code>, <code>disconnected</code>, <code>error</code>, <code>""</code>.</li>
+<li><code>lms_status</code> object with <code>synced_in_lms</code> set to <code>true</code>: returned for Users, Sections, and Events if that entity has been synced with Clever LMS Connect.</li>
+<li><code>last_lms_sync</code>: timestamp of when Clever last received data from the LMS.</li>
+<li><code>lms_matched_percentage</code>: percentage breakdown of matched students, teachers, and sections.</li>
+</ul>
+<p>See <a href="../products/lms-connect.html">Clever LMS Connect</a> and <a href="lms-connect-api.html">Clever LMS Connect API Reference</a>. <code>last_attendance_sync</code> is described on the Attendance Data API Overview; see <a href="../products/attendance.html">Clever Attendance Data</a>.</p>
+<p><strong>Enum lists only in the spec.</strong> The docs show these contact fields in examples (e.g., <code>Cell</code>, <code>Other</code>, <code>Parent</code>, <code>Aunt/Uncle</code>, <code>Family</code>, <code>Parent/Guardian</code>) but do not list all values: <code>phone_type</code> (<code>Cell</code>, <code>Home</code>, <code>Work</code>, <code>Other</code>, <code>""</code>); <code>student_relationships.relationship</code> (<code>Parent</code>, <code>Grandparent</code>, <code>Self</code>, <code>Aunt/Uncle</code>, <code>Sibling</code>, <code>Other</code>, <code>""</code>); <code>student_relationships.type</code> (<code>Parent/Guardian</code>, <code>Emergency</code>, <code>Primary</code>, <code>Secondary</code>, <code>Family</code>, <code>Other</code>, <code>""</code>).</p>
+<h2>Documentation conflicts (as of 2026-10-22)</h2>
+<p>Each item states what each source says.</p>
+<ul>
+<li><strong>Section name generation.</strong> The Sections page: Clever generates the name by joining <code>course_name</code>, teacher last name, and <code>period</code>, and uses the source-system name only if course name is missing. Initializing and Syncing Data: <code>name</code> comes from the SIS if present, and Clever generates it only if absent, for certain SIS sync types.</li>
+<li><strong>Spec link.</strong> <code>llms.txt</code> describes the linked spec as "Machine-readable OpenAPI 3.0 specification"; the file it resolves to (<code>full-v3.yml</code>) declares <code>swagger: '2.0'</code>.</li>
+<li><strong>District object contents.</strong> The Districts page's Related Objects section says the object "only has <code>name</code>, Clever <code>id</code>, <code>mdr_number</code>, and <code>nces_id</code> (if assigned) of the district in question". The same page's schema lists the fields in the District table above.</li>
+<li><strong>Removed section endpoints still listed.</strong> The Sections page's Related Objects lists <code>/sections/{id}/students</code> and <code>/sections/{id}/teachers</code>. The API v3.x changelog says both were removed in v3.0 and replaced by <code>/sections/{id}/users?role=…</code>; neither is in the spec.</li>
+<li><strong>Date formats.</strong> The docs give <code>pause_start</code>, <code>pause_end</code>, and term <code>start_date</code> / <code>end_date</code> as <code>YYYY-MM-DD</code>. The spec types all four as <code>format: datetime</code>.</li>
+<li><strong>District <code>nces_id</code>.</strong> The schema describes it as "Federal NCES id for school"; the example object says "for district."</li>
+<li><strong><code>last_clever_sync</code>.</strong> Documented on the Districts page; not in <code>full-v3.yml</code>, <code>v3.1.yml</code>, or <code>v3.0.yml</code>.</li>
+<li><strong><code>lms_state</code> values.</strong> The LMS Connect API Reference lists 5 values (<code>success</code>, <code>matching_in_progress</code>, <code>disconnected</code>, <code>error</code>, <code>""</code>); the spec lists 7, adding <code>initial_sync_processing</code> and <code>pending_authorization</code>.</li>
+<li><strong>LMS fields not in the spec.</strong> The LMS Connect API Reference describes <code>last_lms_sync</code> and <code>lms_matched_percentage</code> on the district, and <code>lms_status</code> on Events; the spec's District object has neither field and no Event <code>lms_status</code> (<code>full-v3.yml</code>, <code>v3.1.yml</code>).</li>
+<li><strong><code>connection_type</code>.</strong> Documented on the Districts page (updated 2026-10-27); not in the District object of <code>full-v3.yml</code> or <code>v3.1.yml</code> (repo last commit 2026-10-21, checked 2026-11-05).</li>
+<li><strong>Student username path.</strong> The Users schema table lists <code>roles.student.district_username</code>. The example objects and the spec use <code>roles.student.credentials.district_username</code>.</li>
+<li><strong>Student <code>legacy_id</code>.</strong> In the Example Users Object and the spec; not in the student schema table.</li>
+<li><strong>GPA and student email fields.</strong> The Users page's Example Student Object shows <code>unweighted_gpa</code>, <code>weighted_gpa</code>, and <code>roles.student.email</code>. The GPA fields are in <code>full-v3.yml</code> but not in <code>v3.1.yml</code> or the student schema table. <code>roles.student.email</code> is in none of them.</li>
+<li><strong>Disability codes.</strong> The v3.1 Updates page lists uppercase codes (<code>AUT</code> … <code>VI</code>) and <code>""</code>. The spec lists lowercase codes (<code>aut</code> … <code>vi</code>) plus <code>other</code>, with no <code>""</code>. The spec's <code>disability_type</code> adds <code>Other</code> and omits <code>""</code>.</li>
+<li><strong>Home language.</strong> Four different lists:</li>
+<li>API v3.1 Updates: 116 values with codes.</li>
+<li>Users page: 47 values.</li>
+<li><code>v3.1.yml</code>: 152 values and 152 codes, including <code>Other</code>.</li>
+<li><code>full-v3.yml</code>, the file <code>llms.txt</code> links: 48 values (the 47 plus <code>""</code>), with no enum for <code>home_language_code</code>.</li>
+<li>The docs give Chinese the code <code>chi</code>. <code>v3.1.yml</code> has no <code>chi</code> and lists <code>zho</code>.</li>
+<li><strong>Sensitive fields in the spec.</strong> The Users page lists <code>frl_status</code>, <code>iep_status</code>, and <code>home_language</code> in the student schema, and API v3.1 Updates gives <code>frl_status</code> v3.0 values. <code>v3.0.yml</code> has none of these three fields on Student; <code>v3.1.yml</code> has all three.</li>
+<li><strong>Dates.</strong> The Data Model page says dates are normalized to <code>YYYY-MM-DD</code>; the Users page gives <code>dob</code> as <code>MM/DD/YYYY</code>.</li>
+<li><strong>"Every user … associated with at least one school."</strong> The Schools page says this; the Multi-Role page says <code>district_admin</code> has no <code>schools</code> array.</li>
+<li><strong>Clever Library reference.</strong> The Multi-Role page tells apps that support only Clever SSO or Clever Library to call <code>/v3.1/users/{id}</code> with an SSO token. What is Clever?, Certification Overview, and Testing Your SSO Integration state that Clever no longer offers Clever Library integrations.</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li><a href="../products/secure-sync.html">Clever Secure Sync</a></li>
+<li><a href="../auth/clever-oidc-sso.html">Clever SSO / OIDC</a></li>
+<li><a href="glossary.html">Glossary</a></li>
+</ul>
+<h2>Sources</h2>
+<p><strong>Dev docs</strong> (all read 2026-10-22; append <code>.md</code> to get markdown)</p>
+<ul>
+<li>Clever's Data Model (v3.x) — https://dev.clever.com/docs/data-model (updated 2026-03-26)</li>
+<li>Districts — https://dev.clever.com/docs/districts (updated 2026-10-27; read 2026-10-22 and 2026-11-05)</li>
+<li>Schools — https://dev.clever.com/docs/schools (updated 2026-03-26)</li>
+<li>Users — https://dev.clever.com/docs/users (updated 2026-05-22)</li>
+<li>Sections — https://dev.clever.com/docs/sections (updated 2026-03-26)</li>
+<li>Courses — https://dev.clever.com/docs/courses (updated 2026-03-26)</li>
+<li>Terms — https://dev.clever.com/docs/terms (updated 2026-03-26)</li>
+<li>Contacts (Guardians) — https://dev.clever.com/docs/contacts-guardians (updated 2026-03-26)</li>
+<li>Resources (Content Mapping) — https://dev.clever.com/docs/resources (updated 2026-03-26)</li>
+<li>Extension Fields — https://dev.clever.com/docs/extension-fields (updated 2026-03-26)</li>
+<li>API v3.1 Updates — https://dev.clever.com/docs/api-v31 (updated 2026-04-21)</li>
+<li>Clever API v3.1 Data Schema — https://dev.clever.com/docs/clever-api-v31-data-schema (updated 2026-05-22)</li>
+<li>Multi-Role Users in Clever — https://dev.clever.com/docs/multi-role-users-in-clever (updated 2026-04-02)</li>
+<li>API v3.x (changelog) — https://dev.clever.com/docs/new-in-api-v3 (updated 2026-03-26)</li>
+<li>Initializing and Syncing Data — https://dev.clever.com/docs/ss-design (updated 2026-10-27; the cited section-name text is unchanged from the 2026-10-22 read)</li>
+<li>Clever LMS Connect Certification Guide — https://dev.clever.com/docs/lms-connect-certification-guide (updated 2026-09-14)</li>
+<li>Clever LMS Connect - API Reference — https://dev.clever.com/docs/api-reference (updated 2026-08-10; read 2026-11-05)</li>
+<li>Attendance Data API Overview — https://dev.clever.com/docs/attendance-data-overview (updated 2026-03-26; read 2026-11-05)</li>
+<li>What is Clever? — https://dev.clever.com/docs/what-is-clever (updated 2026-07-27); Certification Overview — https://dev.clever.com/docs/certification-overview (updated 2026-07-27); Testing Your SSO Integration — https://dev.clever.com/docs/testing-your-sso-integration (updated 2026-10-05)</li>
+<li>Index — https://dev.clever.com/llms.txt</li>
+</ul>
+<p><strong>OpenAPI spec</strong></p>
+<ul>
+<li>https://github.com/Clever/swagger-api — <code>full-v3.yml</code> (the file https://apps.clever.com/api-v3.yml redirects to; <code>swagger: '2.0'</code>, <code>info.version</code> 3.1.0), <code>v3.1.yml</code>, and <code>v3.0.yml</code>. Last commit 2026-10-21; read 2026-10-22.</li>
+</ul>
+<p class="muted" style="margin-top:48px">Convenience copy of Clever's public developer docs, generated December 15, 2026. dev.clever.com and support.clever.com are the authority.</p>
+</div></main></body></html>
