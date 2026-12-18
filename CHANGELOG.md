@@ -19,3 +19,9 @@
 
 ## 0.2.1 (December 18, 2026)
 - Added a link to the recording of the call with Brooke and Grainne at the top of the page.
+
+## 0.3.0 (December 18, 2026)
+- Added what we covered with Daniel on December 18: Clever ID as the link to the USSF ID, what comes through on a student record, guardian data, how sharing, filters and sync work, account creation, club data and write-back.
+- Six new FAQ answers, and updates to the Codex, identity and club data answers.
+- Next steps and the timeline now show scopes enabled, the order form and MSA, the best practices guide and the Teams recording.
+- Added the Silver Lake sandbox explorer, encrypted with the launchpad passcode.

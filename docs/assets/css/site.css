@@ -289,3 +289,6 @@ footer img { height: 20px; width: auto; }
 .docpage code { font-size: 0.92em; background: var(--surface); padding: 1px 5px; border-radius: 5px; }
 .docpage pre code { background: none; padding: 0; }
 .docpage blockquote { border-left: 4px solid var(--blue-tint); margin: 16px 0; padding: 2px 16px; color: var(--muted); }
+
+.sandbox-btn { display: inline-block; background: var(--blue); color: #fff; border-radius: 999px; padding: 13px 26px; font-weight: 600; text-decoration: none; }
+.sandbox-btn:hover { background: var(--blue-pressed); color: #fff; }

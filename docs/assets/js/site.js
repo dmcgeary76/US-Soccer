@@ -51,6 +51,7 @@
       var val = (input.value || "").trim().toLowerCase();
       if (fnv1a(val) === GATE_HASH) {
         err.textContent = "";
+        store("ussf-pass", val); // lets the sandbox page open without asking again
         unlock();
       } else {
         err.textContent = "That passcode didn't match. Check the email from your Clever team.";

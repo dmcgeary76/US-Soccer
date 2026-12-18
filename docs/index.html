@@ -40,6 +40,7 @@
       <a href="#run">Run and grow</a>
       <a href="#billing">Connections</a>
       <a href="#identity">Identity</a>
+      <a href="#sandbox">Sandbox</a>
       <a href="#faq">FAQ</a>
       <a href="#next">Next steps</a>
       <a href="#contacts">Contacts</a>
@@ -190,7 +191,8 @@
         <ol class="timeline">
           <li><span class="when">December 18</span><h3>Technical session</h3><p>What the integration and setup look like, and what your team needs to support it.</p></li>
           <li class="pause"><span class="when">After December 18</span><h3>Federation break</h3><p>Your team is off for two weeks. This launchpad is here when you're back.</p></li>
-          <li><span class="when">Once the agreement is in place</span><h3>Scopes enabled</h3><p>Clever enables the scopes your team needs to start building.</p></li>
+          <li><span class="when">December 18</span><h3>Scopes enabled</h3><p>Clever enabled all scopes ahead of the agreement so your team can start building.</p></li>
+          <li><span class="when">Next</span><h3>Order form and MSA</h3><p>Clever sends the order form and MSA for your procurement process. Commercials are being discussed with Pete.</p></li>
           <li><span class="when">Onboarding call</span><h3>OnRamp setup</h3><p>Your solution engineers go over the specifics and help you kick off.</p></li>
           <li><span class="when">Build</span><h3>Build and test</h3><p>Point OnRamp at the LLM your team uses to help expedite the build.</p></li>
           <li><span class="when">Certify</span><h3>Submit for certification</h3><p>Clever's partner engineering and solution engineering teams help make sure your integration can be certified and is ready to go live.</p></li>
@@ -321,12 +323,12 @@
     <div class="id-map">
       <div class="id-col">
         <h3>Clever ID</h3>
-        <p class="small">Clever's unique identifier. It matches the same student, teacher or staff member throughout all Clever integrations.</p>
+        <p class="small">Immutable and globally unique. Clever assigns one to every object it creates: schools, students, teachers, sections, and the parents and guardians on a student record.</p>
       </div>
       <div class="arrow" aria-hidden="true"><svg viewBox="0 0 26 16"><path d="M1 8h20M15 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="id-col mid">
         <h3>How to connect them</h3>
-        <p class="small">Open design question. Clever's solution engineers will bring ideas.</p>
+        <p class="small">Link each USSF ID to the Clever ID. Your plan from December 18: when a student's data is shared, create a USSF ID linked to their Clever ID, pre-populated and ready for when they register with a club or arrive from another source.</p>
       </div>
       <div class="arrow" aria-hidden="true"><svg viewBox="0 0 26 16"><path d="M1 8h20M15 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="id-col">
@@ -337,21 +339,59 @@
 
     <div class="grid-3 mt">
       <div class="card">
-        <span class="tag">Today</span>
+        <span class="tag">Recommended</span>
         <h3>Clever ID</h3>
-        <p class="small" style="margin:0">One unique identifier per user across Clever integrations.</p>
+        <p class="small" style="margin:0">Follows a student for their whole time in Clever, including moves between schools in the same district. The one exception: a move to a different district can produce a new ID, unless common data lets Clever reconcile the two. For the most precise match, pair the school's Clever ID with the student's.</p>
       </div>
       <div class="card">
-        <span class="tag">If it's in the SIS</span>
+        <span class="tag">Your choice</span>
         <h3>Club data</h3>
-        <p class="small" style="margin:0">As long as it's in the student information system, Clever can bring it over in the integration. To be covered in a technical deep dive.</p>
+        <p class="small" style="margin:0">You can link clubs to USSF IDs on your side. Or, if clubs have their own systems of record, Clever can integrate them too, not only student information systems, and deliver that data to you through one pipeline.</p>
       </div>
       <div class="card">
-        <span class="tag">Follow-up</span>
+        <span class="tag">On the student record</span>
         <h3>Families</h3>
-        <p class="small" style="margin:0">There's no parent portal today; parents support students through the Clever Portal. District interest is growing, and Clever will get back to you on specifics.</p>
+        <p class="small" style="margin:0">Parent and guardian relationships come with every student you pull, including extended family and friends of the family, each with their own Clever ID, plus contact details such as email, phone and home address. There's no parent portal today; parents support students through the Clever Portal.</p>
       </div>
     </div>
+
+    <h3 class="mt">How student data reaches you</h3>
+    <div class="grid-3 mt">
+      <div class="card">
+        <span class="tag">Districts</span>
+        <h3>The district shares</h3>
+        <p class="small" style="margin:0">On the sharing settings screen, usually once, a district shares everything or only specific schools. It can change this later. It helps to talk with the district before it sends a share request.</p>
+      </div>
+      <div class="card">
+        <span class="tag">You</span>
+        <h3>You filter</h3>
+        <p class="small" style="margin:0">Filters on your side narrow what you receive, by school or as granular as a single course section, such as the period when varsity soccer plays. Filters also set which users get your product, for example 3 contracted schools in a 38-school district.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Automatic</span>
+        <h3>It stays in sync</h3>
+        <p class="small" style="margin:0">No student, teacher or parent has to do anything. Districts sync at least once every 24 hours, many more often, and your data updates 15 minutes after each district sync.</p>
+      </div>
+    </div>
+    <div class="callout">
+      <b>Accounts are created on your side.</b> There's no sign-up flow inside Clever. Clever gives you the roster: who should have an account, with email, guardian relationships, phone and address. You create the U.S. Soccer accounts through the API, and Clever matches sign-ins to those existing accounts. Your plan is to have people set their password in your own flow.
+    </div>
+  </div>
+</section>
+
+<!-- ================= Sandbox ================= -->
+<section class="block alt" id="sandbox">
+  <div class="wrap">
+    <p class="eyebrow">Your sandbox</p>
+    <h2>Explore the Silver Lake School District</h2>
+    <p class="lede">A synthetic district with realistic rosters, so your team can build and test without touching real student data.</p>
+    <div class="grid-3 mt">
+      <div class="card"><span class="tag">Ready</span><h3>17 schools</h3><p class="small" style="margin:0">9 elementary, 5 middle, 3 high school. All data is synthetic.</p></div>
+      <div class="card"><span class="tag">Realistic scale</span><h3>35,000 students</h3><p class="small" style="margin:0">1,774 teachers, 8,789 sections and 175,000 enrollments across 73 distinct courses.</p></div>
+      <div class="card"><span class="tag">Look up anyone</span><h3>Sign in as a teacher or student</h3><p class="small" style="margin:0">Search the roster by name, number or email, see each person's classes, and get their sign-in details.</p></div>
+    </div>
+    <p class="mt"><a class="sandbox-btn" href="sandbox/">Open the sandbox explorer</a></p>
+    <p class="small muted">The explorer is encrypted with your launchpad passcode. If it asks, enter the same passcode.</p>
   </div>
 </section>
 
@@ -360,7 +400,7 @@
   <div class="wrap">
     <p class="eyebrow">FAQ</p>
     <h2>Your questions, answered</h2>
-    <p class="lede">The questions your team asked on December 17, with the answers given.</p>
+    <p class="lede">The questions your team asked on December 17 and 18, with the answers given.</p>
 
     <div class="faq-tools">
       <label for="faq-search" class="skip">Search the FAQ</label>
@@ -391,17 +431,29 @@
 
     <details class="faq" data-topic="build"><summary>What does the level of integration support look like as we stand it up?</summary><div class="a"><p>It has changed a lot. You'll have dedicated solution engineers working with your team. They walk you through OnRamp setup on an onboarding call. OnRamp works with the LLM your team uses to help expedite the build. Documentation can be shared in advance.</p></div></details>
 
-    <details class="faq" data-topic="build"><summary>Our engineering teams mostly use Codex. Is that supported?</summary><div class="a"><p>Your solution engineers will confirm the specifics for Codex on the onboarding call.</p></div></details>
+    <details class="faq" data-topic="build"><summary>Our engineering teams mostly use Codex. Is that supported?</summary><div class="a"><p>Clever has built a library of its developer docs as an LLM wiki for Codex to consume, to help speed up your development. It's in Resources below. Your solution engineers will go over the specifics on the onboarding call.</p></div></details>
 
     <details class="faq" data-topic="experience"><summary>Are Teacher Pages something separate? Do we provide content for them?</summary><div class="a"><p>Teachers decide what goes on their Teacher Pages. They can add your app, once the district has shared it, as a favorite or as "the assignment today," and post links, applications and messages. Assigning and grading go through LMS Connect.</p></div></details>
 
     <details class="faq" data-topic="experience"><summary>What devices do schools use?</summary><div class="a"><p>Clever reports on this, and will share it with you.</p></div></details>
 
-    <details class="faq" data-topic="identity"><summary>How can we connect a student or teacher to a USSF ID?</summary><div class="a"><p>Clever has a unique Clever ID that matches each student, teacher and staff member throughout all Clever integrations. Clever's solution engineers will bring ideas on how to connect it with your USSF ID.</p></div></details>
+    <details class="faq" data-topic="identity"><summary>How can we connect a student or teacher to a USSF ID?</summary><div class="a"><p>Use the Clever ID. It's immutable and globally unique, and it's what Clever's other partners use as a lifetime identifier. It follows a student for their whole time in Clever. The exception is a move to another district, which can produce a new ID unless common data lets Clever reconcile it. Pairing the school's Clever ID with the student's gives the most precise match. (December 18)</p></div></details>
 
     <details class="faq" data-topic="identity"><summary>What does the family experience look like?</summary><div class="a"><p>There's no parent portal today. Parents support students through the student's Clever Portal. Large districts have recently asked about a parent portal, and Clever will follow up with specifics.</p></div></details>
 
-    <details class="faq" data-topic="identity"><summary>Can Clever bring over club data?</summary><div class="a"><p>As long as it's in the student information system, Clever can bring it over in the integration.</p></div></details>
+    <details class="faq" data-topic="identity"><summary>Can Clever bring over club data?</summary><div class="a"><p>On December 17: as long as it's in the student information system, Clever can bring it over. On December 18: Clever integrates any system with meaningful data, not only student information systems. If clubs have their own systems of record, Clever can unify them and send that data through one pipeline. Managing the club link yourselves is also a straightforward option.</p></div></details>
+
+    <details class="faq" data-topic="identity"><summary>Beyond the ID, what information comes through about a student?</summary><div class="a"><p>The student record carries their details, all their enrollments (courses, and who teaches each one), and their parent and guardian relationships. Guardians include extended family and friends of the family, and each has their own Clever ID. Contact details such as email, phone and home address are available. The Data Browser in the Clever dashboard shows the same data you pull through the API. (December 18)</p></div></details>
+
+    <details class="faq" data-topic="identity"><summary>Can we use enrollments to find specific students, such as athletes?</summary><div class="a"><p>Yes. Each student's enrollments come from the student information system, and you can use them to filter, for example to students enrolled in a varsity athletics section. (December 18)</p></div></details>
+
+    <details class="faq" data-topic="connections"><summary>Once a district shares, do students, teachers or parents have to opt in or trigger anything?</summary><div class="a"><p>No. Once a district shares and you've set your filters, the data flows automatically. Districts sync at least once every 24 hours, and Clever updates your data 15 minutes after each district sync. (December 18)</p></div></details>
+
+    <details class="faq" data-topic="connections"><summary>What if a district shares more than we need?</summary><div class="a"><p>Use filters. A district usually shares everything or only specific schools. Your filters narrow that to the schools, or even the course sections, you want, and they set which users can access your product. It helps to talk with the district before it sends the share request. (December 18)</p></div></details>
+
+    <details class="faq" data-topic="build"><summary>If a teacher finds U.S. Soccer in Clever, how do they create an account?</summary><div class="a"><p>They don't create one in Clever. Accounts are created on your side ahead of time: Clever serves up the roster and identity data, you create the accounts through the API, and Clever connects sign-ins to those existing accounts. Everything you need to register someone, such as email, guardian relationships, phone and address, comes through the roster. (December 18)</p></div></details>
+
+    <details class="faq" data-topic="identity"><summary>Could we send the USSF ID back to Clever or the district?</summary><div class="a"><p>It's something Clever is starting to explore. The student information system feed is one-way today, but more districts are asking Clever to write data back, such as grades from other apps. If districts want to hold the USSF ID, Clever would be interested in working on that with you. (December 18)</p></div></details>
 
     <p id="faq-empty" class="faq-empty">No questions match. Try another word, or ask us directly.</p>
   </div>
@@ -424,8 +476,14 @@
           <tr><td>Share the full list of partners in the Clever network</td><td class="owner">Clever</td><td>To set</td></tr>
           <tr><td>Share device reporting</td><td class="owner">Clever</td><td>To set</td></tr>
           <tr><td>Follow up on family and parent experience</td><td class="owner">Clever</td><td>To set</td></tr>
-          <tr><td>Bring ideas on connecting Clever IDs and USSF IDs</td><td class="owner">Clever solution engineers</td><td>To set</td></tr>
-          <tr><td>Agreement in place; scopes enabled</td><td class="owner">Both teams</td><td>To set</td></tr>
+          <tr><td>Recommend how to connect Clever IDs and USSF IDs</td><td class="owner">Clever</td><td>Done December 18: link to the Clever ID</td></tr>
+          <tr><td>Release the demo environment and share access</td><td class="owner">Clever (David)</td><td>December 18 (see Sandbox)</td></tr>
+          <tr><td>Share a best practices guide for U.S. Soccer: Clever ID, roster data flow, guardian contact information, endpoints and data shapes</td><td class="owner">Clever (David)</td><td>To set</td></tr>
+          <tr><td>Share the Teams recording of the December 18 call</td><td class="owner">U.S. Soccer (Daniel)</td><td>To set</td></tr>
+          <tr><td>Scopes enabled</td><td class="owner">Clever</td><td>Done December 18, ahead of the agreement</td></tr>
+          <tr><td>Commercials</td><td class="owner">Clever + Pete</td><td>In progress</td></tr>
+          <tr><td>Order form and MSA through your procurement process</td><td class="owner">Clever, then U.S. Soccer</td><td>To set</td></tr>
+          <tr><td>Introductions to your customer success manager and partner engineering, with David still involved</td><td class="owner">Clever</td><td>Once the partnership is in place</td></tr>
           <tr><td>Onboarding call and OnRamp setup</td><td class="owner">Clever + your engineers</td><td>To set</td></tr>
           <tr><td>Go-to-market plan and bulk invite campaigns</td><td class="owner">Both teams</td><td>To set</td></tr>
           <tr><td>Launch with customers</td><td class="owner">Both teams</td><td>February</td></tr>
@@ -436,13 +494,14 @@
     <h3 class="mt" id="resources">Resources</h3>
     <p class="muted">More links will be added here as they're shared.</p>
     <div class="res">
-      <a href="dev-reference/index.html"><span class="live">Available</span><b>Developer reference</b><span>Clever's developer docs, organized for people and AI agents. Browse it here.</span></a>
+      <a href="dev-reference/index.html"><span class="live">Available</span><b>Developer reference</b><span>Clever's developer docs as an LLM wiki, built for Codex and other coding agents. Browse it here.</span></a>
       <a href="downloads/clever-developer-reference-2026-12-15.zip" download><span class="live">Download</span><b>Developer reference (zip)</b><span>The same pages as markdown files, to point your coding agent at.</span></a>
       <div class="todo"><span class="soon">Coming soon</span><b>OnRamp</b><span>Documentation and setup</span></div>
       <a href="https://docs.google.com/presentation/d/1yhMsNeu-vfCtV40fE924tn22ouVT8KSdE1eHPIDf9cU/edit?usp=sharing" target="_blank" rel="noopener"><span class="live">Available</span><b>Partnership deck</b><span>Clever and U.S. Soccer: technical call, December 18</span></a>
       <div class="todo"><span class="soon">Coming soon</span><b>Clever partner network list</b><span>Searchable list of application partners</span></div>
       <div class="todo"><span class="soon">Coming soon</span><b>Device reporting</b><span>What devices schools use</span></div>
-      <div class="todo"><span class="soon">Coming soon</span><b>Demo environment</b><span>See the experience firsthand</span></div>
+      <a href="sandbox/"><span class="live">Available</span><b>Sandbox explorer</b><span>The Silver Lake School District: sign in, and look up teachers and students</span></a>
+      <div class="todo"><span class="soon">Coming soon</span><b>Best practices guide</b><span>Clever ID, roster data flow, guardian contacts, endpoints and data shapes</span></div>
     </div>
     <div class="callout yellow">
       <b>Check the source.</b> The developer reference is a convenience copy of Clever's public docs at dev.clever.com and support.clever.com, generated December 15, 2026. Where it differs from those sites, the sites are right.
